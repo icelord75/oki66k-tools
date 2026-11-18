@@ -1,0 +1,13 @@
+# build outputs
+*.o
+src/asm/asm662
+src/dasm/dasm662
+# generated sources
+src/asm/opcode_kw.h
+src/asm/tokens.y
+src/asm/instrs.y
+src/asm/asm662.y
+src/asm/parser.c
+src/asm/parser.h
+.DS_Store
+.DS_Store

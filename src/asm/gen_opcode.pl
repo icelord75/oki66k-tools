@@ -71,6 +71,24 @@ sub gen_code()
 	close KW;
 	close Y1;
 
+	# "MOV PSW, ..." is parsed as the PSW register (see asm662_1.y), so
+	# "MOV <N8 form>, X" written with the SFR name PSW needs its own rule
+	# where no register form "MOV PSW, X" exists (MOV PSW, A / #N16).
+	my %have;
+	for my $r (@instr_code) { $have{"@{$r->{args}}"} = 1; }
+	my @twins;
+	for my $r (@instr_code) {
+		my @a = @{$r->{args}};
+		next unless $#a >= 3 && $a[1] eq 'expr' && $a[2] eq "','";
+		next unless grep { $_->{args}[0] eq $a[0] && $_->{args}[1] eq 'R_PSW' } @instr_code;
+		$a[1] = 'R_PSW';
+		next if $have{"@a"};
+		my @act = map { (my $x = $_) =~ s/\$2\b/get_symbol_value(get_symbol("PSW"))/g; $x } @{$r->{actions}};
+		push @twins, { %$r, args => \@a, actions => \@act };
+		$have{"@a"} = 1;
+	}
+	push @instr_code, @twins;
+
 	# now generate the actual assembler
 	open INSTR, ">instrs.y";
 	for(my $i=0;$i<=$#instr_code;$i++) {
@@ -158,7 +176,7 @@ sub process
 			return;
 		}
 		push @args, $insname;
-		while($instr =~ s/(,|#|A|C|er[0-3]|r[0-7]|DP|X[12]|[US]SP|LRB|PSW[LH]|off|\[|\]|[NS]'?8|N'?16|rel8|addr16|\.[0-7])(.*)/$2/) {
+		while($instr =~ s/(,|#|A|C|er[0-3]|r[0-7]|DP|X[12]|[US]SP|LRB|PSW[LH]?|off|\[|\]|[NS]'?8|N'?16|rel8|addr16|\.[0-7])(.*)/$2/) {
 			my $arg = $1;
 			my $argidx = $#args + 2;
 			if($arg =~ /^[,#\[\]]$/) {
@@ -186,7 +204,7 @@ sub process
 				push @args, "expr";
 				push @actions, "_SET16(instr,".idx_of(\@opc, "addrl").
 					",\$$argidx);";
-			} elsif($arg =~ /(A|C|er[0-3]|r[0-7]|DP|X[12]|[US]SP|LRB|PSW[LH])/) {
+			} elsif($arg =~ /^(A|C|er[0-3]|r[0-7]|DP|X[12]|[US]SP|LRB|PSW[LH]?)$/) {
 				push @args, "R_$arg";
 			} else {
 				die "what the fuck?: $arg";

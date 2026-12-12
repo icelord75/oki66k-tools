@@ -169,6 +169,7 @@ sub process
 			}
 		}
 	} else {
+		my $orig = $instr;	# $instr is rewritten into a printf format below
 		if($instr eq 'RB PSWH.4') { $dd = 'R'; }
 		elsif($instr eq 'SB PSWH.4') { $dd = 'S'; }
 		# replace NL, NH, N'L, N'H, N8, address with %s.. hmm, we need to
@@ -232,6 +233,27 @@ sub process
 		# track DD changes
 		if($dd eq 'S') { push @actions, "D->dd = 1;"; }
 		elsif($dd eq 'R') { push @actions, "D->dd = 0;"; }
+
+		# DD is bit 4 of PSWH.  Writes with a known value set it; any other
+		# write to PSW/PSWH makes it unknown (2), see dasm.cpp.
+		if($orig =~ /^(MOVB|ANDB|ORB|XORB) PSWH, #N8$/) {
+			my $op = $1;
+			my $k = idx_of(\@opc, 'N8');
+			if($op eq 'MOVB') { push @actions, "D->dd = (op[$k]>>4)&1;"; }
+			elsif($op eq 'ANDB') { push @actions, "if(!(op[$k]&0x10)) D->dd = 0;"; }
+			elsif($op eq 'ORB') { push @actions, "if(op[$k]&0x10) D->dd = 1;"; }
+			else { push @actions, "if((op[$k]&0x10) && D->dd < 2) D->dd ^= 1;"; }
+		} elsif($orig eq 'CLRB PSWH') {
+			push @actions, "D->dd = 0;";
+		} elsif($orig eq 'MOVB PSWH, PSWH') {
+			# no change
+		} elsif($orig =~ /^MOV PSW, / ||
+			$orig =~ /^(MOVB|ADDB|ADCB|SUBB|SBCB|ANDB|ORB|XORB) PSWH, / ||
+			$orig =~ /^(INCB|DECB|ROLB|RORB|SLLB|SRLB|SRAB|SBR|RBR) PSWH$/ ||
+			$orig eq 'MBR PSWH, C' || $orig eq 'MB PSWH.4, C' ||
+			$orig eq 'XCHGB A, PSWH') {
+			push @actions, "D->dd = 2;";
+		}
 
 		# track LRB usage using MOV LRB, #N16
 		if($instr =~ /MOV LRB, #/) {

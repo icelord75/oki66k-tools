@@ -547,6 +547,7 @@ int dasmfunc_20(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r0");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -964,6 +965,7 @@ int dasmfunc_21(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r1");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -1381,6 +1383,7 @@ int dasmfunc_22(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r2");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -1798,6 +1801,7 @@ int dasmfunc_23(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r3");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -2215,6 +2219,7 @@ int dasmfunc_24(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r4");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -2632,6 +2637,7 @@ int dasmfunc_25(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r5");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -3049,6 +3055,7 @@ int dasmfunc_26(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r6");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -3466,6 +3473,7 @@ int dasmfunc_27(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, r7");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -4232,6 +4240,7 @@ int dasmfunc_44(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, er0");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -4513,6 +4522,7 @@ int dasmfunc_45(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, er1");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -4794,6 +4804,7 @@ int dasmfunc_46(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, er2");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -5075,6 +5086,7 @@ int dasmfunc_47(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, er3");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -6272,6 +6284,7 @@ int dasmfunc_90(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, X1");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -6593,6 +6606,7 @@ int dasmfunc_91(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, X2");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -6909,6 +6923,7 @@ int dasmfunc_92(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, DP");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -7378,6 +7393,7 @@ int dasmfunc_a0(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, SSP");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -7717,6 +7733,7 @@ int dasmfunc_a1(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, USP");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -7863,16 +7880,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x91) {
 		sprintf(buf, "ADCB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0x93) {
 		sprintf(buf, "ADCB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0x90) {
 		sprintf(buf, "ADCB    PSWH, #0%02xh", op[2]);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -7883,16 +7903,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x81) {
 		sprintf(buf, "ADDB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADDB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0x80) {
 		sprintf(buf, "ADDB    PSWH, #0%02xh", op[2]);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -7903,21 +7926,25 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0xD1) {
 		sprintf(buf, "ANDB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xD3) {
 		sprintf(buf, "ANDB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0xD0) {
 		sprintf(buf, "ANDB    PSWH, #0%02xh", op[2]);
+		if(!(op[2]&0x10)) D->dd = 0;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0x15) {
 		sprintf(buf, "CLRB    PSWH");
+		D->dd = 0;
 		D->pc += 2;
 		return 2;
 	}
@@ -7943,6 +7970,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x17) {
 		sprintf(buf, "DECB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -7953,6 +7981,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x16) {
 		sprintf(buf, "INCB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8018,6 +8047,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x3C) {
 		sprintf(buf, "MB      PSWH.4, C");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8043,6 +8073,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x20) {
 		sprintf(buf, "MBR     PSWH, C");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8054,6 +8085,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x8A) {
 		sprintf(buf, "MOVB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8064,6 +8096,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x98) {
 		sprintf(buf, "MOVB    PSWH, #0%02xh", op[2]);
+		D->dd = (op[2]>>4)&1;
 		D->pc += 3;
 		return 3;
 	}
@@ -8129,16 +8162,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0xE1) {
 		sprintf(buf, "ORB     PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xE3) {
 		sprintf(buf, "ORB     PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0xE0) {
 		sprintf(buf, "ORB     PSWH, #0%02xh", op[2]);
+		if(op[2]&0x10) D->dd = 1;
 		D->pc += 3;
 		return 3;
 	}
@@ -8185,16 +8221,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x12) {
 		sprintf(buf, "RBR     PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xB7) {
 		sprintf(buf, "ROLB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xC7) {
 		sprintf(buf, "RORB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8246,36 +8285,43 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0xB1) {
 		sprintf(buf, "SBCB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xB3) {
 		sprintf(buf, "SBCB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0xB0) {
 		sprintf(buf, "SBCB    PSWH, #0%02xh", op[2]);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0x11) {
 		sprintf(buf, "SBR     PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xD7) {
 		sprintf(buf, "SLLB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xF7) {
 		sprintf(buf, "SRAB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xE7) {
 		sprintf(buf, "SRLB    PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8286,16 +8332,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0xA1) {
 		sprintf(buf, "SUBB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUBB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0xA0) {
 		sprintf(buf, "SUBB    PSWH, #0%02xh", op[2]);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -8306,6 +8355,7 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(D->dd == 0 && op[1]==0x10) {
 		sprintf(buf, "XCHGB   A, PSWH");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8316,16 +8366,19 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0xF1) {
 		sprintf(buf, "XORB    PSWH, A");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
 	if(1 && op[1]==0xF3) {
 		sprintf(buf, "XORB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
 	if(1 && op[1]==0xF0) {
 		sprintf(buf, "XORB    PSWH, #0%02xh", op[2]);
+		if((op[2]&0x10) && D->dd < 2) D->dd ^= 1;
 		D->pc += 3;
 		return 3;
 	}
@@ -8543,6 +8596,7 @@ int dasmfunc_a3(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, PSWL");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -8964,6 +9018,7 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, LRB");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -9400,6 +9455,7 @@ int dasmfunc_b0(dasm_state *D, char *buf) {
 	}
 	if(1 && op[3]==0x7D) {
 		sprintf(buf, "MOV     PSW, %s[X1]", get_romtable_label((op[2]<<8)|op[1]));
+		D->dd = 2;
 		D->pc += 4;
 		return 4;
 	}
@@ -9716,6 +9772,7 @@ int dasmfunc_b1(dasm_state *D, char *buf) {
 	}
 	if(1 && op[3]==0x7D) {
 		sprintf(buf, "MOV     PSW, %s[X2]", get_romtable_label((op[2]<<8)|op[1]));
+		D->dd = 2;
 		D->pc += 4;
 		return 4;
 	}
@@ -10032,6 +10089,7 @@ int dasmfunc_b2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x7D) {
 		sprintf(buf, "MOV     PSW, [DP]");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -10348,6 +10406,7 @@ int dasmfunc_b3(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x7D) {
 		sprintf(buf, "MOV     PSW, (%s-0%04xh)[USP]", get_ram_label(D->usp+((signed char)op[1]), 4), D->usp);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -10664,6 +10723,7 @@ int dasmfunc_b4(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x7D) {
 		sprintf(buf, "MOV     PSW, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -10980,6 +11040,7 @@ int dasmfunc_b5(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x7D) {
 		sprintf(buf, "MOV     PSW, %s", get_ram_label(op[1], 2));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -11447,6 +11508,7 @@ int dasmfunc_c0(dasm_state *D, char *buf) {
 	}
 	if(1 && op[3]==0x89) {
 		sprintf(buf, "MOVB    PSWH, %s[X1]", get_romtable_label((op[2]<<8)|op[1]));
+		D->dd = 2;
 		D->pc += 4;
 		return 4;
 	}
@@ -11914,6 +11976,7 @@ int dasmfunc_c1(dasm_state *D, char *buf) {
 	}
 	if(1 && op[3]==0x89) {
 		sprintf(buf, "MOVB    PSWH, %s[X2]", get_romtable_label((op[2]<<8)|op[1]));
+		D->dd = 2;
 		D->pc += 4;
 		return 4;
 	}
@@ -12381,6 +12444,7 @@ int dasmfunc_c2(dasm_state *D, char *buf) {
 	}
 	if(1 && op[1]==0x89) {
 		sprintf(buf, "MOVB    PSWH, [DP]");
+		D->dd = 2;
 		D->pc += 2;
 		return 2;
 	}
@@ -12848,6 +12912,7 @@ int dasmfunc_c3(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x89) {
 		sprintf(buf, "MOVB    PSWH, (%s-0%04xh)[USP]", get_ram_label(D->usp+((signed char)op[1]), 4), D->usp);
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -13295,6 +13360,7 @@ int dasmfunc_c4(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x89) {
 		sprintf(buf, "MOVB    PSWH, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}
@@ -13742,6 +13808,7 @@ int dasmfunc_c5(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x89) {
 		sprintf(buf, "MOVB    PSWH, %s", get_ram_label(op[1], 2));
+		D->dd = 2;
 		D->pc += 3;
 		return 3;
 	}

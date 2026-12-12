@@ -57,6 +57,11 @@ static int load_symbols(const char *fname)
 extern "C" const char *get_rom_label(unsigned addr)
 {
         static char lbuf[64];
+        if(addr >= 0x8000) {
+                // outside the 32K ROM image: nothing to follow or label
+                sprintf(lbuf, "0%04xh", addr);
+                return lbuf;
+        }
         const char *l = _dout->get_label(addr);
         if(l) {
                 _dqueue->add(addr, _D->pc, l, _D->dd, _D->lrb, _D->usp);
@@ -112,6 +117,13 @@ extern "C" void do_vcal(unsigned n)
         get_rom_label(addr);
 }
 
+// D->dd: 0 or 1, or 2 = unknown (after a write to PSW/PSWH whose value
+// the disassembler cannot know)
+static const char *ddstr(unsigned dd)
+{
+        return dd == 0 ? "0" : dd == 1 ? "1" : "?";
+}
+
 void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
 {
         dasmfunc f;
@@ -143,7 +155,7 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 else
                                         sprintf(usp, "%03X", D->usp);
                                 sprintf(linebuf, "%-30s ; %04X from %04X "
-                                        "(DD%d,%s,%s)", "", D->pc, f, D->dd, lrb, usp);
+                                        "(DD%s,%s,%s)", "", D->pc, f, ddstr(D->dd), lrb, usp);
                         }
                         out->add_ref(D->pc, linebuf);
                 }
@@ -161,7 +173,23 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 break;
                         }
                         d = f(D, buf);
-                        if(d == -1) {
+                        if(d == -1 && D->dd > 1) {
+                                // DD unknown: take the first value that decodes
+                                D->dd = 1;
+                                if((d=f(D, buf)) == -1) {
+                                        D->dd = 0;
+                                        d = f(D, buf);
+                                }
+                                if(d == -1) {
+                                        sprintf(linebuf, "; invalid opcode encountered @%04X;"
+                                                " halting", pc);
+                                        out->add_warn(pc, linebuf);
+                                        break;
+                                }
+                                sprintf(linebuf, "; warning: DD unknown after PSW write,"
+                                        " assumed DD=%d", D->dd);
+                                out->add_warn(pc, linebuf);
+                        } else if(d == -1) {
                                 D->dd^=1;
                                 if((d=f(D, buf)) == -1) {
                                         sprintf(linebuf, "; invalid opcode encountered @%04X;"
@@ -182,8 +210,8 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                         else
                                 sprintf(usp, "%03X", D->usp);
 
-                        sprintf(linebuf, "%-30s ; %04X %d %s %s ", buf, pc,
-                                D->dd, lrb, usp);
+                        sprintf(linebuf, "%-30s ; %04X %s %s %s ", buf, pc,
+                                ddstr(D->dd), lrb, usp);
                         for(i=0; i<d; i++) {
                                 sprintf(buf, "%02X", D->rom[pc+i]);
                                 strcat(linebuf, buf);

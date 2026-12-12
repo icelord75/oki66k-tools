@@ -42,6 +42,7 @@ expr: expr '+' expr { $$ = $1 + $3; }
 	| NUMBER
 	| '$'		 { $$ = get_pc(); }
 	| SYMBOL 	 { $$ = get_symbol_value($1); }
+	| R_PSW 	 { $$ = get_symbol_value(get_symbol("PSW")); }
 	;
 
 exprlist: expr		{ _val_n=1; _valbytes[0] = $1; _valwords[0] = $1; }

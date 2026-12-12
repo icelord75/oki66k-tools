@@ -40,7 +40,7 @@ static const struct keyword keywords[] = {
 	{ "off", OFFSET },
 	{ "A", R_A }, { "C", R_C }, { "DP", R_DP }, { "X1", R_X1 },
 	{ "X2", R_X2 }, { "USP", R_USP }, { "SSP", R_SSP }, { "LRB", R_LRB },
-	{ "PSWH", R_PSWH }, { "PSWL", R_PSWL },
+	{ "PSW", R_PSW }, { "PSWH", R_PSWH }, { "PSWL", R_PSWL },
 	{ "er0", R_er0 }, { "er1", R_er1 }, { "er2", R_er2 }, { "er3", R_er3 },
 	{ "r0", R_r0 }, { "r1", R_r1 }, { "r2", R_r2 }, { "r3", R_r3 },
 	{ "r4", R_r4 }, { "r5", R_r5 }, { "r6", R_r6 }, { "r7", R_r7 },

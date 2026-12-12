@@ -53,6 +53,14 @@ static int _val_n;
 
 /* registers */
 %token R_A R_C R_DP R_X1 R_X2 R_USP R_SSP R_LRB R_PSWH R_PSWL
+/* PSW is both a register (MOV PSW, obj) and the address of the PSW SFR
+   (LB A, PSW; JBR off(PSW).4).  In an expression R_PSW gives the SFR
+   address.  After "MOV PSW" a ',' is shifted, so PSW is the register;
+   gen_opcode.pl adds MOV PSW, A / MOV PSW, #N16 rules that store to the SFR
+   address, so those still assemble.  This precedence pair resolves exactly
+   that one shift/reduce conflict. */
+%nonassoc R_PSW
+%nonassoc ','
 %token R_er0 R_er1 R_er2 R_er3
 %token R_r0 R_r1 R_r2 R_r3 R_r4 R_r5 R_r6 R_r7
 

@@ -4265,7 +4265,7 @@ int dasmfunc_44(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      er0, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -4541,7 +4541,7 @@ int dasmfunc_45(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      er1, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -4817,7 +4817,7 @@ int dasmfunc_46(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      er2, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -5093,7 +5093,7 @@ int dasmfunc_47(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      er3, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -5347,7 +5347,7 @@ int dasmfunc_54(dasm_state *D, char *buf) {
 int dasmfunc_55(dasm_state *D, char *buf) {
 	unsigned char *op = D->rom+D->pc;
 	(void)op;
-	if(D->dd == 1) {
+	if(1) {
 		sprintf(buf, "PUSHS   A");
 		D->pc += 1;
 		return 1;
@@ -6295,7 +6295,7 @@ int dasmfunc_90(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      X1, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -6611,7 +6611,7 @@ int dasmfunc_91(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      X2, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -6927,7 +6927,7 @@ int dasmfunc_92(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      DP, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -7396,7 +7396,7 @@ int dasmfunc_a0(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      SSP, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -7602,6 +7602,11 @@ int dasmfunc_a1(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
+	if(1 && op[1]==0xAF) {
+		sprintf(buf, "CMPCB   A, %s[USP]", get_romtable_label((op[3]<<8)|op[2]));
+		D->pc += 4;
+		return 4;
+	}
 	if(1 && op[1]==0x17) {
 		sprintf(buf, "DEC     USP");
 		D->usp --;
@@ -7730,7 +7735,7 @@ int dasmfunc_a1(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      USP, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -7915,11 +7920,6 @@ int dasmfunc_a2(dasm_state *D, char *buf) {
 		sprintf(buf, "CMPB    PSWH, #0%02xh", op[2]);
 		D->pc += 3;
 		return 3;
-	}
-	if(1 && op[1]==0xAF) {
-		sprintf(buf, "CMPCB   A, %s[USP]", get_romtable_label((op[3]<<8)|op[2]));
-		D->pc += 4;
-		return 4;
 	}
 	if(1 && op[1]==0x17) {
 		sprintf(buf, "DECB    PSWH");
@@ -8792,6 +8792,11 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
+	if(1 && op[1]==0x93) {
+		sprintf(buf, "ADC     LRB, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->pc += 3;
+		return 3;
+	}
 	if(1 && op[1]==0x90) {
 		sprintf(buf, "ADC     LRB, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
@@ -8807,6 +8812,11 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
+	if(D->dd == 1 && op[1]==0x83) {
+		sprintf(buf, "ADD     LRB, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->pc += 3;
+		return 3;
+	}
 	if(1 && op[1]==0x80) {
 		sprintf(buf, "ADD     LRB, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
@@ -8821,6 +8831,11 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		sprintf(buf, "AND     A, LRB");
 		D->pc += 2;
 		return 2;
+	}
+	if(1 && op[1]==0xD3) {
+		sprintf(buf, "AND     LRB, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
+		D->pc += 3;
+		return 3;
 	}
 	if(1 && op[1]==0xD0) {
 		sprintf(buf, "AND     LRB, #%s", get_romtable_label((op[3]<<8)|op[2]));
@@ -8967,7 +8982,7 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      LRB, #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -9403,7 +9418,7 @@ int dasmfunc_b0(dasm_state *D, char *buf) {
 		D->pc += 5;
 		return 5;
 	}
-	if(1 && op[3]==0xD0) {
+	if(1 && op[3]==0xE0) {
 		sprintf(buf, "OR      %s[X1], #%s", get_romtable_label((op[2]<<8)|op[1]), get_romtable_label((op[5]<<8)|op[4]));
 		D->pc += 6;
 		return 6;
@@ -9719,7 +9734,7 @@ int dasmfunc_b1(dasm_state *D, char *buf) {
 		D->pc += 5;
 		return 5;
 	}
-	if(1 && op[3]==0xD0) {
+	if(1 && op[3]==0xE0) {
 		sprintf(buf, "OR      %s[X2], #%s", get_romtable_label((op[2]<<8)|op[1]), get_romtable_label((op[5]<<8)|op[4]));
 		D->pc += 6;
 		return 6;
@@ -10035,7 +10050,7 @@ int dasmfunc_b2(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(1 && op[1]==0xD0) {
+	if(1 && op[1]==0xE0) {
 		sprintf(buf, "OR      [DP], #%s", get_romtable_label((op[3]<<8)|op[2]));
 		D->pc += 4;
 		return 4;
@@ -10351,7 +10366,7 @@ int dasmfunc_b3(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(1 && op[2]==0xD0) {
+	if(1 && op[2]==0xE0) {
 		sprintf(buf, "OR      (%s-0%04xh)[USP], #%s", get_ram_label(D->usp+((signed char)op[1]), 4), D->usp, get_romtable_label((op[4]<<8)|op[3]));
 		D->pc += 5;
 		return 5;
@@ -10652,11 +10667,6 @@ int dasmfunc_b4(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0xE2) {
-		sprintf(buf, "OR      A, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
-		D->pc += 3;
-		return 3;
-	}
 	if(1 && op[2]==0xE1) {
 		sprintf(buf, "OR      off(%s), A", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
 		D->pc += 3;
@@ -10667,7 +10677,7 @@ int dasmfunc_b4(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(1 && op[2]==0xD0) {
+	if(1 && op[2]==0xE0) {
 		sprintf(buf, "OR      off(%s), #%s", get_ram_label(((D->lrb>>5)<<8)|op[1], 4), get_romtable_label((op[4]<<8)|op[3]));
 		D->pc += 5;
 		return 5;
@@ -10988,7 +10998,7 @@ int dasmfunc_b5(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(1 && op[2]==0xD0) {
+	if(1 && op[2]==0xE0) {
 		sprintf(buf, "OR      %s, #%s", get_ram_label(op[1], 2), get_romtable_label((op[4]<<8)|op[3]));
 		D->pc += 5;
 		return 5;
@@ -12143,7 +12153,7 @@ int dasmfunc_c1(dasm_state *D, char *buf) {
 int dasmfunc_c2(dasm_state *D, char *buf) {
 	unsigned char *op = D->rom+D->pc;
 	(void)op;
-	if(D->dd == 0 && op[1]==0x97) {
+	if(D->dd == 0 && op[1]==0x92) {
 		sprintf(buf, "ADCB    A, [DP]");
 		D->pc += 2;
 		return 2;
@@ -13237,6 +13247,11 @@ int dasmfunc_c4(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
+	if(1 && op[2]==0x20) {
+		sprintf(buf, "MBR     off(%s), C", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
+		D->pc += 3;
+		return 3;
+	}
 	if(1 && op[2]==0x99) {
 		sprintf(buf, "MOVB    A, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
 		D->dd = 0;
@@ -13676,11 +13691,6 @@ int dasmfunc_c5(dasm_state *D, char *buf) {
 	}
 	if(1 && op[2]==0x21) {
 		sprintf(buf, "MBR     C, %s", get_ram_label(op[1], 2));
-		D->pc += 3;
-		return 3;
-	}
-	if(1 && op[2]==0x20) {
-		sprintf(buf, "MBR     off(%s), C", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
 		D->pc += 3;
 		return 3;
 	}
@@ -14383,7 +14393,12 @@ int dasmfunc_e6(dasm_state *D, char *buf) {
 int dasmfunc_e7(dasm_state *D, char *buf) {
 	unsigned char *op = D->rom+D->pc;
 	(void)op;
-	if(1) {
+	if(D->dd == 1) {
+		sprintf(buf, "OR      A, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
+		D->pc += 2;
+		return 2;
+	}
+	if(D->dd == 0) {
 		sprintf(buf, "ORB     A, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4));
 		D->pc += 2;
 		return 2;

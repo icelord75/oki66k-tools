@@ -5,7 +5,8 @@
 #   make sla       compile SLEIGH (needs Ghidra and a JDK 21)
 #   make install   copy the module into $(GHIDRA)/Ghidra/Processors
 #   make smoke     headless test on test/smoke.asm (both language variants)
-#   make rom ROM=../../ROM/P13.bin [SYM=../../P13.sym]
+#   make rom ROM=../../ROM/P13.bin [SYM=../../P13.sym] [OUT=dir]
+#                  ROM, SYM and OUT may be absolute paths with spaces
 #                  headless import, symbols, all.c, comparison with dasm662
 #   make dist      release/oki66k-tools-ghidra-<version>-ghidra<ver>.zip
 #
@@ -18,7 +19,8 @@ PROJ       ?= $(HOME)/ghidra-projects
 LANGVAR    ?= p13
 ROM        ?= ../../ROM/P13.bin
 SYM        ?=
-OUT        ?= out/$(basename $(notdir $(ROM)))
+OUT        ?=
+# empty OUT means out/<ROM file name without extension>
 PY         ?= python3 -I
 
 SRC     := ../src
@@ -84,23 +86,33 @@ smoke: install test/smoke.bin
 	done
 	@rm -rf smoke-proj smoke-*.log
 
-# full import of a ROM: vectors, symbols, decompiled C, comparison with dasm662
+# full import of a ROM: vectors, symbols, decompiled C, comparison with dasm662.
+# Paths are handled in the shell, not with make functions: $(notdir) and
+# $(abspath) split on spaces, and ROM/SYM often live in "P13 ECU".
 rom: install
 	@test -f "$(ROM)" || { echo "ROM not found: $(ROM)"; exit 1; }
-	mkdir -p "$(OUT)" "$(PROJ)"
-	$(HEADLESS) "$(PROJ)" $(basename $(notdir $(ROM))) -import "$(ROM)" -overwrite \
+	@if [ -n "$(SYM)" ] && [ ! -f "$(SYM)" ]; then echo "SYM not found: $(SYM)"; exit 1; fi
+	@set -e; \
+	name=$$(basename "$(ROM)"); name=$${name%.*}; \
+	out="$(OUT)"; out=$${out:-out/$$name}; \
+	mkdir -p "$$out" "$(PROJ)"; out=$$(cd "$$out" && pwd); \
+	rom=$$(realpath -- "$(ROM)"); \
+	set --; \
+	if [ -n "$(SYM)" ]; then set -- -postScript ImportSym.java "$$(realpath -- "$(SYM)")"; fi; \
+	echo "headless: $$rom -> $(PROJ)/$$name, output in $$out"; \
+	$(HEADLESS) "$(PROJ)" "$$name" -import "$$rom" -overwrite \
 	  -loader BinaryLoader -loader-baseAddr 0 \
 	  -processor OKI:66911:LE:16:$(LANGVAR) -cspec default $(SCRIPTS) \
 	  -preScript SeedVectors.java \
 	  $(if $(filter p13,$(LANGVAR)),-preScript P13Fixups.java) \
 	  -postScript PropagateDD.java \
-	  $(if $(SYM),-postScript ImportSym.java "$(abspath $(SYM))") \
-	  -postScript DumpInsns.java "$(abspath $(OUT))/ghidra_insns.txt" \
-	  -postScript ExportC.java "$(abspath $(OUT))" > "$(OUT)/headless.log" 2>&1
-	@grep -E 'seeded|P13Fixups|PropagateDD|ImportSym|DumpInsns|EXPORT' "$(OUT)/headless.log" | sed 's/^.*> //; s/ (GhidraScript) *$$//'
-	@! grep -E 'SCRIPT ERROR|error:' "$(OUT)/headless.log"
-	$(DASM662) -m 66911 "$(ROM)" "$(OUT)/dasm662.lst"
-	$(PY) tools/compare_dasm.py "$(OUT)/dasm662.lst" "$(OUT)/ghidra_insns.txt" | tee "$(OUT)/compare.txt"
+	  "$$@" \
+	  -postScript DumpInsns.java "$$out/ghidra_insns.txt" \
+	  -postScript ExportC.java "$$out" > "$$out/headless.log" 2>&1; \
+	grep -E 'seeded|P13Fixups|PropagateDD|ImportSym|DumpInsns|EXPORT' "$$out/headless.log" | sed 's/^.*> //; s/ (GhidraScript) *$$//'; \
+	if grep -E 'SCRIPT ERROR|error:' "$$out/headless.log"; then exit 1; fi; \
+	$(DASM662) -m 66911 "$$rom" "$$out/dasm662.lst"; \
+	$(PY) tools/compare_dasm.py "$$out/dasm662.lst" "$$out/ghidra_insns.txt" | tee "$$out/compare.txt"
 
 dist: sla
 	@mkdir -p ../release

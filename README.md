@@ -159,7 +159,7 @@ Ghidra не переносит режим DD из вызванной подпр�
 make -C ghidra rom ROM=../../ROM/P13.bin SYM=../../P13.sym
 ```
 
-Результат появится в `ghidra/out/P13/`: `all.c`, `index.txt`, листинг `dasm662` и `compare.txt` — сверка разбора Ghidra с `dasm662`. Проект Ghidra создаётся в `~/ghidra-projects` (параметр `PROJ`). Папка проекта не должна синхронизироваться через Nextcloud и подобные сервисы: lock-файлы Ghidra с синхронизацией не работают.
+Результат появится в `ghidra/out/P13/` (другая папка — параметр `OUT`): `all.c`, `index.txt`, листинг `dasm662` и `compare.txt` — сверка разбора Ghidra с `dasm662`. Относительные пути в `ROM`, `SYM` и `OUT` считаются от папки `ghidra/`; можно указывать и абсолютные, в том числе с пробелами. Проект Ghidra создаётся в `~/ghidra-projects` (параметр `PROJ`). Папка проекта не должна синхронизироваться через Nextcloud и подобные сервисы: lock-файлы Ghidra с синхронизацией не работают.
 
 ### Сверка с dasm662 на P13.bin
 
@@ -211,7 +211,7 @@ ghydra --port 8193 --json functions list | jq '.result[].name'
 | `make -C ghidra sla` | компилирует SLEIGH |
 | `make -C ghidra install` | ставит модуль в `$(GHIDRA)/Ghidra/Processors` |
 | `make -C ghidra smoke` | headless-тест на синтетическом образе `ghidra/test/smoke.asm` (оба языка) |
-| `make -C ghidra rom ROM=… [SYM=…]` | импорт, символы, `all.c`, сверка с `dasm662` |
+| `make -C ghidra rom ROM=… [SYM=…] [OUT=…]` | импорт, символы, `all.c`, сверка с `dasm662` |
 | `make -C ghidra dist` | архив модуля в `release/` |
 
 ### Ограничения

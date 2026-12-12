@@ -5,6 +5,7 @@ extern "C" {
 #include "dasmout.h"
 #include <vector>
 #include <strings.h>
+#include "../version.h"
 
 static dasm_state *_D;
 static DASMQueue *_dqueue;
@@ -12,6 +13,8 @@ static DASMOutput *_dout;
 // these are appropriate for Honda OBD1 ROMs but will probably need to
 // be overridden at the commandline.
 static unsigned tbladdr_lo=0x5465,tbladdr_hi=0x7ff0;
+// target chip (-m): selects the SFR name table
+static int chip = 66207;
 
 // ---- user symbol file (-s): names and comments for known addresses ----
 //   ROM <hex> <name> [; comment]   label for code or a data table
@@ -264,21 +267,22 @@ void init_66207(dasm_state *D, DASMQueue *q, DASMOutput *out)
         makeentry("vcal_5");
         makeentry("vcal_6");
         makeentry("vcal_7");
-        makeentry("vcal_8");
-        makeentry("vcal_9");
-        makeentry("vcal_10");
-        makeentry("vcal_11");
-        makeentry("vcal_12");
-        makeentry("vcal_13");
-        makeentry("vcal_14");
-        makeentry("vcal_15");
 #undef makeentry
+        // the VCAL table is 8 entries (0x28-0x37); mark where it ends so the
+        // last entry is printed as a DW of its own
+        out->add_label(0x38, "vcal_end");
 
 #define makesfr(name) _SFRs.insert(pair<unsigned,const char*>(i++,name))
+        if(chip == 66911) {
+#include "../66911_regs.h"
+        } else {
 #include "../66207_regs.h"
+        }
 #undef makesfr
 
         out->add_label(CODE_OFFSET, "code_start");
+        if(chip == 66911)
+                out->add_ref(0, "; M66911 SFR names: assemble with asm662 -m 66911");
         out->add_ref(0, "org 0000h");
 }
 
@@ -297,18 +301,31 @@ int main(int argc, char **argv)
         FILE *fp;
         const char *symfile = NULL;
 
-        // pull "-s <symfile>" out of the argument list
+        // pull the options (-s <symfile>, -m <chip>, -V) out of the argument list
         for(int i=1; i<argc; i++) {
+                if(!strcmp(argv[i], "-V")) {
+                        printf("dasm662 %s\n", OKI66K_VERSION);
+                        return 0;
+                }
                 if(!strcmp(argv[i], "-s") && i+1 < argc) {
                         symfile = argv[i+1];
-                        for(int j=i; j+2<=argc; j++) argv[j] = argv[j+2];
-                        argc -= 2; i--;
-                }
+                } else if(!strcmp(argv[i], "-m") && i+1 < argc) {
+                        chip = atoi(argv[i+1]);
+                        if(chip != 66207 && chip != 66911) {
+                                fprintf(stderr, "unknown chip %s (use 66207 or 66911)\n", argv[i+1]);
+                                return 1;
+                        }
+                } else continue;
+                for(int j=i; j+2<=argc; j++) argv[j] = argv[j+2];
+                argc -= 2; i--;
         }
 
         if(argc < 3) {
-                printf("usage: %s [-s symfile] <binfile> <outfile> [min tableaddr] "
+                printf("dasm662 %s\n", OKI66K_VERSION);
+                printf("usage: %s [-m chip] [-s symfile] <binfile> <outfile> [min tableaddr] "
                        "[max tableaddr] [ignore tableaddr...]\n", argv[0]);
+                printf("\t-m chip: SFR names for 66207 (default) or 66911 (Honda M66911, e.g. P13)\n"
+                       "\t-V: print the version\n");
                 printf("\t-s symfile: names/comments for known addresses, lines of\n"
                        "\t  ROM <hex> <name> [; comment] | RAM <hex> <name> [; comment] | CMT <hex> ; text\n");
                 printf("\tmin/max tableaddr are the low and high addresses to\n"

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include "asm662.h"
+#include "../version.h"
 
 int lineno;
 static int pc;
@@ -104,24 +105,51 @@ void preload_bin(const char *fname)
 	}
 }
 
-static void init_66207(void)
+/* predefine the SFR names of the target chip (-m) */
+static void init_sfrs(int chip)
 {
 	int i=0;
 #define makesfr(name) set_symbol_value(get_symbol(name), i++)
+	if(chip == 66911) {
+#include "../66911_regs.h"
+	} else {
 #include "../66207_regs.h"
+	}
 #undef makesfr
 }
 
 
 int main(int argc, char **argv)
 {
-	int i,npasses=2;
+	int i,npasses=2,chip=66207,npos=0;
+	const char *pos[2] = { NULL, NULL };
 	FILE *fin, *fout;
-	if(argc < 3) {
-		fprintf(stderr, "usage: %s infile.asm outfile.bin\n", argv[0]);
+	for(i=1; i<argc; i++) {
+		if(!strcmp(argv[i], "-V")) {
+			printf("asm662 %s\n", OKI66K_VERSION);
+			return 0;
+		} else if(!strcmp(argv[i], "-m") && i+1 < argc) {
+			chip = atoi(argv[++i]);
+			if(chip != 66207 && chip != 66911) {
+				fprintf(stderr, "unknown chip %s (use 66207 or 66911)\n", argv[i]);
+				return 1;
+			}
+		} else if(npos < 2) {
+			pos[npos++] = argv[i];
+		} else {
+			npos++;
+		}
+	}
+	if(npos != 2) {
+		fprintf(stderr, "asm662 %s\n"
+			"usage: %s [-m chip] infile.asm outfile.bin\n"
+			"\t-m chip: SFR names for 66207 (default) or 66911 (Honda M66911, e.g. P13)\n"
+			"\t-V: print the version\n", OKI66K_VERSION, argv[0]);
 		return 1;
 	}
-	init_66207();
+	argv[1] = (char *)pos[0];
+	argv[2] = (char *)pos[1];
+	init_sfrs(chip);
 	memset(binfile, 0xff, sizeof(binfile));
 	filename = argv[1];
 	fin = fopen(filename, "rb");

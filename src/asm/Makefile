@@ -32,7 +32,7 @@ parser.c parser.h: asm662.y
 parser.o: parser.c asm662.h
 	$(CC) $(CFLAGS) -Wno-unused-but-set-variable -c -o $@ parser.c
 
-main.o: main.c asm662.h ../66207_regs.h
+main.o: main.c asm662.h ../66207_regs.h ../66911_regs.h ../version.h
 	$(CC) $(CFLAGS) -c -o $@ main.c
 
 lexer.o: lexer.c asm662.h parser.h opcode_kw.h

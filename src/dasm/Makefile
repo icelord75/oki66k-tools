@@ -22,7 +22,7 @@ op.c: ../66207.op opcode.pl
 op.o: op.c dasm.h
 	$(CC) $(CFLAGS) -c -o $@ op.c
 
-dasm.o: dasm.cpp dasm.h dasmq.h dasmout.h ../66207_regs.h
+dasm.o: dasm.cpp dasm.h dasmq.h dasmout.h ../66207_regs.h ../66911_regs.h ../version.h
 	$(CXX) $(CXXFLAGS) -c -o $@ dasm.cpp
 
 dasmout.o: dasmout.cpp dasmout.h dasm.h

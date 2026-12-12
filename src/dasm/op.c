@@ -4095,7 +4095,7 @@ int dasmfunc_44(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     er0, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4315,7 +4315,7 @@ int dasmfunc_44(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     er0, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4327,6 +4327,11 @@ int dasmfunc_44(dasm_state *D, char *buf) {
 	}
 	if(D->dd == 1 && op[1]==0x10) {
 		sprintf(buf, "XCHG    A, er0");
+		D->pc += 2;
+		return 2;
+	}
+	if(D->dd == 1 && op[1]==0xF2) {
+		sprintf(buf, "XOR     A, er0");
 		D->pc += 2;
 		return 2;
 	}
@@ -4371,7 +4376,7 @@ int dasmfunc_45(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     er1, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4591,7 +4596,7 @@ int dasmfunc_45(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     er1, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4603,6 +4608,11 @@ int dasmfunc_45(dasm_state *D, char *buf) {
 	}
 	if(D->dd == 1 && op[1]==0x10) {
 		sprintf(buf, "XCHG    A, er1");
+		D->pc += 2;
+		return 2;
+	}
+	if(D->dd == 1 && op[1]==0xF2) {
+		sprintf(buf, "XOR     A, er1");
 		D->pc += 2;
 		return 2;
 	}
@@ -4647,7 +4657,7 @@ int dasmfunc_46(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     er2, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4867,7 +4877,7 @@ int dasmfunc_46(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     er2, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -4879,6 +4889,11 @@ int dasmfunc_46(dasm_state *D, char *buf) {
 	}
 	if(D->dd == 1 && op[1]==0x10) {
 		sprintf(buf, "XCHG    A, er2");
+		D->pc += 2;
+		return 2;
+	}
+	if(D->dd == 1 && op[1]==0xF2) {
+		sprintf(buf, "XOR     A, er2");
 		D->pc += 2;
 		return 2;
 	}
@@ -4923,7 +4938,7 @@ int dasmfunc_47(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     er3, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -5143,7 +5158,7 @@ int dasmfunc_47(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     er3, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -5155,6 +5170,11 @@ int dasmfunc_47(dasm_state *D, char *buf) {
 	}
 	if(D->dd == 1 && op[1]==0x10) {
 		sprintf(buf, "XCHG    A, er3");
+		D->pc += 2;
+		return 2;
+	}
+	if(D->dd == 1 && op[1]==0xF2) {
+		sprintf(buf, "XOR     A, er3");
 		D->pc += 2;
 		return 2;
 	}
@@ -5719,7 +5739,7 @@ int dasmfunc_73(dasm_state *D, char *buf) {
 int dasmfunc_76(dasm_state *D, char *buf) {
 	unsigned char *op = D->rom+D->pc;
 	(void)op;
-	if(D->dd == 1) {
+	if(1) {
 		sprintf(buf, "PUSHU   A");
 		D->usp -= 2;
 		D->pc += 1;
@@ -6080,7 +6100,7 @@ int dasmfunc_90(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     X1, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -6355,7 +6375,7 @@ int dasmfunc_90(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     X1, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -6426,7 +6446,7 @@ int dasmfunc_91(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     X2, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -6671,7 +6691,7 @@ int dasmfunc_91(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     X2, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -6742,7 +6762,7 @@ int dasmfunc_92(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     DP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -6987,7 +7007,7 @@ int dasmfunc_92(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     DP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -7211,7 +7231,7 @@ int dasmfunc_a0(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     SSP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -7456,7 +7476,7 @@ int dasmfunc_a0(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     SSP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -7527,7 +7547,7 @@ int dasmfunc_a1(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     USP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -7795,7 +7815,7 @@ int dasmfunc_a1(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     USP, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -8812,7 +8832,7 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     LRB, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -9042,7 +9062,7 @@ int dasmfunc_a4(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     LRB, off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -9233,7 +9253,7 @@ int dasmfunc_b0(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(D->dd == 1 && op[3]==0x83) {
+	if(1 && op[3]==0x83) {
 		sprintf(buf, "ADD     %s[X1], off(%s)", get_romtable_label((op[2]<<8)|op[1]), get_ram_label(((D->lrb>>5)<<8)|op[4], 4));
 		D->pc += 5;
 		return 5;
@@ -9478,7 +9498,7 @@ int dasmfunc_b0(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(D->dd == 1 && op[3]==0xA3) {
+	if(1 && op[3]==0xA3) {
 		sprintf(buf, "SUB     %s[X1], off(%s)", get_romtable_label((op[2]<<8)|op[1]), get_ram_label(((D->lrb>>5)<<8)|op[4], 4));
 		D->pc += 5;
 		return 5;
@@ -9549,7 +9569,7 @@ int dasmfunc_b1(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(D->dd == 1 && op[3]==0x83) {
+	if(1 && op[3]==0x83) {
 		sprintf(buf, "ADD     %s[X2], off(%s)", get_romtable_label((op[2]<<8)|op[1]), get_ram_label(((D->lrb>>5)<<8)|op[4], 4));
 		D->pc += 5;
 		return 5;
@@ -9794,7 +9814,7 @@ int dasmfunc_b1(dasm_state *D, char *buf) {
 		D->pc += 4;
 		return 4;
 	}
-	if(D->dd == 1 && op[3]==0xA3) {
+	if(1 && op[3]==0xA3) {
 		sprintf(buf, "SUB     %s[X2], off(%s)", get_romtable_label((op[2]<<8)|op[1]), get_ram_label(((D->lrb>>5)<<8)|op[4], 4));
 		D->pc += 5;
 		return 5;
@@ -9865,7 +9885,7 @@ int dasmfunc_b2(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0x83) {
+	if(1 && op[1]==0x83) {
 		sprintf(buf, "ADD     [DP], off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -10110,7 +10130,7 @@ int dasmfunc_b2(dasm_state *D, char *buf) {
 		D->pc += 2;
 		return 2;
 	}
-	if(D->dd == 1 && op[1]==0xA3) {
+	if(1 && op[1]==0xA3) {
 		sprintf(buf, "SUB     [DP], off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[2], 4));
 		D->pc += 3;
 		return 3;
@@ -10181,7 +10201,7 @@ int dasmfunc_b3(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0x83) {
+	if(1 && op[2]==0x83) {
 		sprintf(buf, "ADD     (%s-0%04xh)[USP], off(%s)", get_ram_label(D->usp+((signed char)op[1]), 4), D->usp, get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;
@@ -10426,7 +10446,7 @@ int dasmfunc_b3(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0xA3) {
+	if(1 && op[2]==0xA3) {
 		sprintf(buf, "SUB     (%s-0%04xh)[USP], off(%s)", get_ram_label(D->usp+((signed char)op[1]), 4), D->usp, get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;
@@ -10487,7 +10507,7 @@ int dasmfunc_b4(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0x83) {
+	if(1 && op[2]==0x83) {
 		sprintf(buf, "ADD     off(%s), off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4), get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;
@@ -10727,7 +10747,7 @@ int dasmfunc_b4(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0xA3) {
+	if(1 && op[2]==0xA3) {
 		sprintf(buf, "SUB     off(%s), off(%s)", get_ram_label(((D->lrb>>5)<<8)|op[1], 4), get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;
@@ -10793,7 +10813,7 @@ int dasmfunc_b5(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0x83) {
+	if(1 && op[2]==0x83) {
 		sprintf(buf, "ADD     %s, off(%s)", get_ram_label(op[1], 2), get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;
@@ -11058,7 +11078,7 @@ int dasmfunc_b5(dasm_state *D, char *buf) {
 		D->pc += 3;
 		return 3;
 	}
-	if(D->dd == 1 && op[2]==0xA3) {
+	if(1 && op[2]==0xA3) {
 		sprintf(buf, "SUB     %s, off(%s)", get_ram_label(op[1], 2), get_ram_label(((D->lrb>>5)<<8)|op[3], 4));
 		D->pc += 4;
 		return 4;

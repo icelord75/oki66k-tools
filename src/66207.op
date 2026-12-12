@@ -132,19 +132,19 @@ ADD S8[USP], A		-UN B3,S8,81
 ADD N16[X1], A		-UN B0,NL,NH,81
 ADD N16[X2], A		-UN B1,NL,NH,81
 
-ADD erN, off N8		-1N 44+N,83,N8
-ADD DP, off N8		-1N 92,83,N8
-ADD X1, off N8		-1N 90,83,N8
-ADD X2, off N8		-1N 91,83,N8
-ADD USP, off N8 	-1N A1,83,N8
-ADD SSP, off N8		-1N A0,83,N8
-ADD LRB, off N8		-1N A4,83,N8
-ADD off N'8, off N8	-1N B4,N'8,83,N8
-ADD N'8, off N8		-1N B5,N'8,83,N8
-ADD [DP], off N8	-1N B2,83,N8
-ADD S8[USP], off N8	-1N B3,S8,83,N8
-ADD N16[X1], off N8	-1N B0,NL,NH,83,N8
-ADD N16[X2], off N8	-1N B1,NL,NH,83,N8
+ADD erN, off N8		-UN 44+N,83,N8
+ADD DP, off N8		-UN 92,83,N8
+ADD X1, off N8		-UN 90,83,N8
+ADD X2, off N8		-UN 91,83,N8
+ADD USP, off N8 	-UN A1,83,N8
+ADD SSP, off N8		-UN A0,83,N8
+ADD LRB, off N8		-UN A4,83,N8
+ADD off N'8, off N8	-UN B4,N'8,83,N8
+ADD N'8, off N8		-UN B5,N'8,83,N8
+ADD [DP], off N8	-UN B2,83,N8
+ADD S8[USP], off N8	-UN B3,S8,83,N8
+ADD N16[X1], off N8	-UN B0,NL,NH,83,N8
+ADD N16[X2], off N8	-UN B1,NL,NH,83,N8
 
 ADD erN, #N16		-UN 44+N,80,NL,NH
 ADD DP, #N16		-UN 92,80,NL,NH
@@ -1104,7 +1104,7 @@ PUSHS LRB		-UN 54
 
 ; ---- PUSHU ----
 
-PUSHU A			-1N 76
+PUSHU A			-UN 76
 ; what's POPU A?
 
 ; ---- RB -----
@@ -1478,19 +1478,19 @@ SUB S8[USP], A		-UN B3,S8,A1
 SUB N16[X1], A		-UN B0,NL,NH,A1
 SUB N16[X2], A		-UN B1,NL,NH,A1
 
-SUB erN, off N8		-1N 44+N,A3,N8
-SUB DP, off N8		-1N 92,A3,N8
-SUB X1, off N8		-1N 90,A3,N8
-SUB X2, off N8		-1N 91,A3,N8
-SUB USP, off N8 	-1N A1,A3,N8
-SUB SSP, off N8		-1N A0,A3,N8
-SUB LRB, off N8		-1N A4,A3,N8
-SUB off N'8, off N8	-1N B4,N'8,A3,N8
-SUB N'8, off N8		-1N B5,N'8,A3,N8
-SUB [DP], off N8	-1N B2,A3,N8
-SUB S8[USP], off N8	-1N B3,S8,A3,N8
-SUB N16[X1], off N8	-1N B0,NL,NH,A3,N8
-SUB N16[X2], off N8	-1N B1,NL,NH,A3,N8
+SUB erN, off N8		-UN 44+N,A3,N8
+SUB DP, off N8		-UN 92,A3,N8
+SUB X1, off N8		-UN 90,A3,N8
+SUB X2, off N8		-UN 91,A3,N8
+SUB USP, off N8 	-UN A1,A3,N8
+SUB SSP, off N8		-UN A0,A3,N8
+SUB LRB, off N8		-UN A4,A3,N8
+SUB off N'8, off N8	-UN B4,N'8,A3,N8
+SUB N'8, off N8		-UN B5,N'8,A3,N8
+SUB [DP], off N8	-UN B2,A3,N8
+SUB S8[USP], off N8	-UN B3,S8,A3,N8
+SUB N16[X1], off N8	-UN B0,NL,NH,A3,N8
+SUB N16[X2], off N8	-UN B1,NL,NH,A3,N8
 
 SUB erN, #N16		-UN 44+N,A0,NL,NH
 SUB DP, #N16		-UN 92,A0,NL,NH
@@ -1510,7 +1510,8 @@ SUBB A, #N8		-0N A6,N8
 SUBB A, rN		-0N 28+N
 SUBB A, PSWH		-0N A2,A2
 SUBB A, PSWL		-0N A3,A2
-; ??? dosn't match with datasheet - logically, should this be C4,N8,A2?
+; manual 3-160 prints C4,N8 here - a misprint (C4 is the byte off-N8 prefix);
+; A7,N8 follows ADDB 87 / SUB A7, see docs/opcode-check-20261212.md
 SUBB A, off N8		-0N A7,N8
 SUBB A, N8		-0N C5,N8,A2
 SUBB A, [DP]		-0N C2,A2
@@ -1612,8 +1613,9 @@ XNBL A, off N8		-UN 84,N8
 ; ---- XOR ----
 
 XOR A, #N16		-1N F6,NL,NH
-; ??? XOR A,erN cannot be 68+N, cause that's OR A,erN.  hmm.  
-;XOR A, erN		-1N 68+N
+; manual 3-171 prints 68+N (= OR A,erN, a misprint); summary 3-204 gives 2 bytes,
+; so this is the generic er-prefix form, like XORB A,rN = 20+N,F2
+XOR A, erN		-1N 44+N,F2
 XOR A, DP		-1N 92,F2
 XOR A, X1		-1N 90,F2
 XOR A, X2		-1N 91,F2

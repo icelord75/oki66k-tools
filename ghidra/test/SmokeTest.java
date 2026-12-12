@@ -7,6 +7,7 @@
 // SMOKE FAILED. Part of oki66k-tools.
 //@category OKI66K
 import ghidra.app.script.GhidraScript;
+import ghidra.app.emulator.EmulatorHelper;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSpace;
 import ghidra.program.model.lang.Register;
@@ -100,6 +101,29 @@ public class SmokeTest extends GhidraScript {
         // leaves the old address; labels from other sources stay
         importSymMovedName();
 
+        EmulatorHelper emu = new EmulatorHelper(currentProgram);
+        try {
+            emu.writeRegister("PC", 0x100);
+            emu.writeRegister("PSWH", 0x02);
+            check(emu.step(monitor) && emu.readRegister("PSWH").intValue() == 0x82,
+                  "SC updates PSWH carry flag");
+            check(emu.step(monitor) && emu.step(monitor) &&
+                  emu.getExecutionAddress().getOffset() == 0x106,
+                  "XORB PSWH,80h clears carry for JLT");
+            check(emu.step(monitor) && emu.step(monitor) && emu.step(monitor) &&
+                  emu.getExecutionAddress().getOffset() == 0x10b,
+                  "MB PSWH.6,C sets zero flag for JNE");
+            check(emu.step(monitor) && emu.step(monitor) &&
+                  emu.getExecutionAddress().getOffset() == 0x111,
+                  "XORB PSWH,40h toggles zero flag for JNE");
+            emu.writeRegister("PC", 0x120);
+            check(emu.step(monitor) && emu.readRegister("PSWH").testBit(6),
+                  "LB zero sets zero flag");
+            check(emu.step(monitor) && !emu.readRegister("PSWH").testBit(6),
+                  "L nonzero clears zero flag");
+        } finally {
+            emu.dispose();
+        }
         println(failures == 0 ? "SMOKE OK" : "SMOKE FAILED: " + failures + " check(s)");
     }
 

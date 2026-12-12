@@ -155,7 +155,7 @@ def piece_expr(piece, pull, width, eas):
     if m:
         ea = m.group(1)
     if ea is None:
-        m = re.match(r"^N'?16\[(X1|X2|DP|USP)\]$", piece)
+        m = re.match(r"^N'?16\[(A|X1|X2|DP|USP)\]$", piece)
         if m:
             ea = "(%s + %s)" % (pull(), m.group(1))
     if ea is None and re.match(r"^off N'?8$", piece):
@@ -275,6 +275,9 @@ def data_semantics(mnem, rest, opsyms):
 
     if base in ("MOV", "L", "LC") and two():
         S.append("%s = %s;" % (parsed[0]["lhs"], parsed[1]["read"]))
+        # L and LB update Z, unlike MOV and MOVB (MSM66201 3-69/70).
+        if base in ("L", "LC"):
+            S.append("ZF = (%s == 0);" % parsed[0]["lhs"])
     elif base == "ST" and two():
         S.append("%s = %s;" % (parsed[1]["lhs"], parsed[0]["read"]))
     elif base == "ADD" and two():
@@ -314,7 +317,10 @@ def data_semantics(mnem, rest, opsyms):
         op = {"AND": "&", "OR": "|", "XOR": "^"}[base]
         d, s = parsed
         S += ["local _r:%d = %s %s %s;" % (width, d["read"], op, s["read"]),
-              "%s = _r;" % d["lhs"], "ZF = (_r == 0);"]
+              "%s = _r;" % d["lhs"]]
+        # A logical write to the status word supplies Z itself (P13 38DE).
+        if d["lhs"] not in ("PSWH", "PSW"):
+            S.append("ZF = (_r == 0);")
     elif base in ("CMP", "CMPC") and two():
         # first - second; CF = borrow (C=1 when a < b), ZF = (a == b)
         a, b = parsed
@@ -560,6 +566,18 @@ for instr, dd, cond, opc in records:
     seen[key] = display
     constructors.append((display, pattern, ctxset, body))
 
+    # On the M66911 the word at SFR 06 is the accumulator itself. Use the
+    # live register as a ROM index (P13 1D32, 1DCA), not unrelated DATA:0006.
+    if base_op(mnem) in ("LC", "CMPC") and "[N8]" in rest:
+        assert opsyms[0][1] == "L1" and " ; L1 ; " in pattern
+        acc_pattern = pattern.replace(" ; L1 ; ", " ; L1=0x06 ; ")
+        acc_display = blob.removesuffix("_zp") + "_ACC"
+        if len(opsyms) > 1:
+            acc_display += " " + opsyms[1][1]
+        acc_body = data_semantics(mnem, rest.replace("[N8]", "[A]"), opsyms[1:])
+        assert acc_body
+        constructors.append((acc_display, acc_pattern, ctxset, acc_body))
+
 sys.stderr.write("constructors: %d  dupes: %d  skipped: %s\n" %
                  (len(constructors), dupes, dict(skipped)))
 
@@ -589,7 +607,9 @@ define register offset=0x20 size=2 [ er0 er1 er2 er3 ];
 # little endian), as in the CPU: a write to r1 changes er0
 define register offset=0x20 size=1 [ r0 r1 r2 r3 r4 r5 r6 r7 ];
 # PSW flags (per MSM66201 manual): ZF=zero, CF=carry/borrow, HC=half-carry
-define register offset=0x50 size=1 [ ZF CF HC ];
+# PSW bits 15..13 alias PSWH. Branches must see direct writes to the PSW,
+# including XORB PSWH,#80h (carry inversion) and MB PSWH.6,C.
+define bitrange CF=PSWH[7,1] ZF=PSWH[6,1] HC=PSWH[5,1];
 
 define register offset=0x100 size=4 [ contextreg ];
 define context contextreg

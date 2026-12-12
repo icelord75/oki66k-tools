@@ -37,3 +37,21 @@ svc_byte:       lb      a, #0                   ; DD=0
 crank:          rti
 serial:         rti
 stub:           rti
+
+; PSWH aliases. Exercise carry inversion (RX) and direct Z writes (P0IO.3).
+                org 0100h
+                sc
+                xorb    PSWH, #080h
+                jlt     badflag
+                sc
+                mb      PSWH.6, C
+                jne     badflag
+                xorb    PSWH, #040h
+                jne     goodflag
+badflag:        rc
+goodflag:       rt
+
+                org 0120h
+                lb      a, #0
+                l       a, #100h
+                rt

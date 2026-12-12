@@ -33,9 +33,7 @@
         <register name="er1"/>
         <register name="er2"/>
         <register name="er3"/>
-        <register name="ZF"/>
-        <register name="CF"/>
-        <register name="HC"/>
+        <register name="PSWH"/>
       </killedbycall>
       <unaffected>
         <register name="SSP"/>

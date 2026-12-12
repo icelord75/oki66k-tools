@@ -7,10 +7,14 @@
 // SMOKE FAILED. Part of oki66k-tools.
 //@category OKI66K
 import ghidra.app.script.GhidraScript;
+import ghidra.app.decompiler.DecompInterface;
+import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.emulator.EmulatorHelper;
 import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSpace;
 import ghidra.program.model.lang.Register;
+import ghidra.program.model.listing.Bookmark;
+import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.symbol.Reference;
@@ -18,6 +22,7 @@ import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.Symbol;
 import ghidra.program.model.symbol.SymbolType;
 import java.io.File;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -101,6 +106,9 @@ public class SmokeTest extends GhidraScript {
         // leaves the old address; labels from other sources stay
         importSymMovedName();
 
+        // PropagateLRB: LRB/USP values for off() and n[USP] in subroutines
+        lrbUspPropagation();
+
         EmulatorHelper emu = new EmulatorHelper(currentProgram);
         try {
             emu.writeRegister("PC", 0x100);
@@ -125,6 +133,71 @@ public class SmokeTest extends GhidraScript {
             emu.dispose();
         }
         println(failures == 0 ? "SMOKE OK" : "SMOKE FAILED: " + failures + " check(s)");
+    }
+
+    // LRB or USP register value at a (hex), "-" if none
+    private String reg(String name, long a) {
+        BigInteger v = currentProgram.getProgramContext().getValue(
+                currentProgram.getRegister(name), toAddr(a), false);
+        return v == null ? "-" : v.toString(16);
+    }
+
+    private void lrbUspPropagation() throws Exception {
+        AddressSpace data = currentProgram.getAddressFactory().getAddressSpace("DATA");
+        // a value left from an earlier run (or set by hand) must go
+        currentProgram.getProgramContext().setValue(currentProgram.getRegister("LRB"),
+                toAddr(0x16E), toAddr(0x16F), BigInteger.valueOf(0x99));
+        for (int pass = 1; pass <= 2; pass++) {
+            runScript("PropagateLRB.java");
+            String p = "PropagateLRB pass " + pass + ": ";
+            check(reg("LRB", 0x15A).equals("41") && reg("USP", 0x15A).equals("180"),
+                    p + "lrb_sub entry LRB 41, USP 180: " + reg("LRB", 0x15A) + " " + reg("USP", 0x15A));
+            check(reg("LRB", 0x166).equals("41") && reg("LRB", 0x16A).equals("76"),
+                    p + "lrb_keep LRB 41 at entry, 76 after MOV: " + reg("LRB", 0x166) + " " + reg("LRB", 0x16A));
+            check(reg("LRB", 0x14D).equals("41"),
+                    p + "LRB 41 after CAL lrb_keep (PUSHS/POPS LRB): " + reg("LRB", 0x14D));
+            check(reg("LRB", 0x153).equals("41") && reg("LRB", 0x156).equals("21"),
+                    p + "MOV LRB,#21h changes LRB: " + reg("LRB", 0x153) + ", then " + reg("LRB", 0x156));
+            check(reg("LRB", 0x16E).equals("-") && reg("USP", 0x16E).equals("180"),
+                    p + "lrb_mixed called with LRB 41/21: no LRB (old value removed), USP 180: "
+                    + reg("LRB", 0x16E) + " " + reg("USP", 0x16E));
+            Bookmark b = currentProgram.getBookmarkManager().getBookmark(toAddr(0x16E),
+                    BookmarkType.ANALYSIS, "LRB/USP");
+            check(b != null && b.getComment().contains("0x41") && b.getComment().contains("0x21"),
+                    p + "bookmark at lrb_mixed lists LRB 0x41 0x21: " + (b == null ? null : b.getComment()));
+            check(currentProgram.getBookmarkManager().getBookmark(toAddr(0x14A),
+                    BookmarkType.ANALYSIS, "LRB/USP") == null,
+                    p + "no bookmark at CAL lrb_keep (LRB restored)");
+        }
+        // references and decompiled C use the absolute addresses
+        boolean ref235 = false;
+        Instruction lb = getInstructionAt(toAddr(0x15A));
+        if (lb != null) {
+            for (Reference r : lb.getReferencesFrom()) {
+                if (r.getToAddress().equals(data.getAddress(0x235))) ref235 = true;
+            }
+        }
+        check(ref235, "LB A,off(35h) in lrb_sub references DATA:0235");
+        createLabel(data.getAddress(0x235), "smoke_off_var", true, SourceType.USER_DEFINED);
+        createLabel(data.getAddress(0x1A4), "smoke_usp_var", true, SourceType.USER_DEFINED);
+        createLabel(data.getAddress(0x236), "smoke_off_var2", true, SourceType.USER_DEFINED);
+        createLabel(data.getAddress(0x1A5), "smoke_usp_var2", true, SourceType.USER_DEFINED);
+        Function f = getFunctionAt(toAddr(0x15A));
+        String c = "(no function at 015A)";
+        if (f != null) {
+            DecompInterface d = new DecompInterface();
+            try {
+                d.openProgram(currentProgram);
+                DecompileResults r = d.decompileFunction(f, 60, monitor);
+                c = r.getDecompiledFunction() == null ? r.getErrorMessage() : r.getDecompiledFunction().getC();
+            } finally {
+                d.dispose();
+            }
+        }
+        check(c.contains("smoke_usp_var = smoke_off_var;") && c.contains("smoke_usp_var2 = smoke_off_var2;")
+                && !c.contains("LRB") && !c.contains("USP"),
+                "decompiled lrb_sub: names before and after CAL lrb_leaf, no LRB/USP: "
+                + c.replaceAll("\\s+", " ").replaceAll("^.*\\{ ", "{ "));
     }
 
     // addresses (hex) of the global labels with this name and source

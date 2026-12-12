@@ -35,9 +35,12 @@
         <register name="er3"/>
         <register name="PSWH"/>
       </killedbycall>
+      <!-- P13 subroutines keep LRB and USP: they are set by the task or
+           interrupt code that calls them (PropagateLRB.java gives their values) -->
       <unaffected>
         <register name="SSP"/>
         <register name="USP"/>
+        <register name="LRB"/>
       </unaffected>
     </prototype>
   </default_proto>

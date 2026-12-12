@@ -7,7 +7,8 @@
 #   make smoke     headless test on test/smoke.asm (both language variants)
 #   make rom ROM=../../ROM/P13.bin [SYM=../../P13.sym] [OUT=dir]
 #                  ROM, SYM and OUT may be absolute paths with spaces
-#                  headless import, symbols, all.c, comparison with dasm662
+#                  headless import, DD after calls, LRB/USP values, symbols,
+#                  all.c, comparison with dasm662
 #   make dist      release/oki66k-tools-ghidra-<version>-ghidra<ver>.zip
 #
 # GHIDRA defaults to ~/opt/ghidra_12.1.2_PUBLIC; PROJ is where Ghidra
@@ -106,10 +107,11 @@ rom: install
 	  -preScript SeedVectors.java \
 	  $(if $(filter p13,$(LANGVAR)),-preScript P13Fixups.java) \
 	  -postScript PropagateDD.java \
+	  -postScript PropagateLRB.java \
 	  "$$@" \
 	  -postScript DumpInsns.java "$$out/ghidra_insns.txt" \
 	  -postScript ExportC.java "$$out" > "$$out/headless.log" 2>&1; \
-	grep -E 'seeded|P13Fixups|PropagateDD|ImportSym|DumpInsns|EXPORT' "$$out/headless.log" | sed 's/^.*> //; s/ (GhidraScript) *$$//'; \
+	grep -E 'seeded|P13Fixups|PropagateDD|PropagateLRB|ImportSym|DumpInsns|EXPORT' "$$out/headless.log" | sed 's/^.*> //; s/ (GhidraScript) *$$//'; \
 	if grep -E 'SCRIPT ERROR|error:' "$$out/headless.log"; then exit 1; fi; \
 	$(DASM662) -m 66911 "$$rom" "$$out/dasm662.lst"; \
 	$(PY) tools/compare_dasm.py "$$out/dasm662.lst" "$$out/ghidra_insns.txt" | tee "$$out/compare.txt"

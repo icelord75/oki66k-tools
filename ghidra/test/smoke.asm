@@ -1,12 +1,13 @@
 ; Synthetic ROM for the OKI66911 Ghidra module smoke test (CI).
 ; Build: asm662 -m 66911 smoke.asm smoke.bin
-; Checks the P13 VCAL return-DD ABI (oki66911_p13.slaspec) and M66911 SFR
-; names. Not a real ECU program.
+; Checks the P13 VCAL return-DD ABI (oki66911_p13.slaspec), M66911 SFR
+; names, PSWH flags and LRB/USP propagation (PropagateLRB.java). Not a real
+; ECU program.
                 org 0000h
                 dw      start                   ; 00 RESET
                 dw      stub, stub, stub, stub  ; 02 BRK, 04 WDT, 06 NMI, 08 INT0
                 dw      crank                   ; 0A CRANK
-                dw      stub, stub, stub, stub  ; 0C-12
+                dw      lrb_isr, stub, stub, stub ; 0C, 0E-12
                 dw      stub, stub, stub, stub  ; 14-1A
                 dw      stub, stub              ; 1C-1E
                 dw      serial                  ; 20 SERIAL
@@ -55,3 +56,35 @@ goodflag:       rt
                 lb      a, #0
                 l       a, #100h
                 rt
+
+; LRB/USP propagation (PropagateLRB.java). off(n) = ((LRB >> 5) << 8) | n,
+; n[USP] = USP + n. The interrupt sets LRB and USP and calls subroutines
+; that only use them.
+                org 0140h
+lrb_isr:        mov     lrb, #41h               ; off() page 200h
+                mov     usp, #180h
+                cal     lrb_sub                 ; LRB 41h, USP 180h
+                cal     lrb_keep                ; saves and restores LRB
+                cal     lrb_sub                 ; LRB 41h again
+                cal     lrb_mixed               ; LRB 41h
+                mov     lrb, #21h               ; off() page 100h
+                cal     lrb_mixed               ; LRB 21h: callers differ
+                rti
+
+lrb_sub:        lb      a, off(35h)             ; 0235h
+                stb     a, 24h[usp]             ; 01A4h
+                cal     lrb_leaf                ; calls keep LRB/USP (cspec)
+                lb      a, off(36h)             ; 0236h
+                stb     a, 25h[usp]             ; 01A5h
+                rt
+
+lrb_keep:       pushs   lrb
+                mov     lrb, #76h               ; off() page 300h
+                lb      a, off(10h)             ; 0310h
+                pops    lrb
+                rt
+
+lrb_mixed:      lb      a, off(35h)             ; 0235h or 0135h
+                rt
+
+lrb_leaf:       rt

@@ -8,6 +8,7 @@
 //@category OKI66K
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.symbol.Reference;
@@ -69,6 +70,19 @@ public class SmokeTest extends GhidraScript {
             }
         }
         check(refCap, "L A,m_cap references DATA:0058");
+
+        // byte registers overlay the word registers: erN = r(2N+1):r(2N),
+        // so a write to r1 changes er0 (needed for MUL/DIV operands)
+        for (int n = 0; n < 4; n++) {
+            Register er = currentProgram.getRegister("er" + n);
+            Register lo = currentProgram.getRegister("r" + (2 * n));
+            Register hi = currentProgram.getRegister("r" + (2 * n + 1));
+            check(er != null && lo != null && hi != null
+                    && lo.getBaseRegister().equals(er) && hi.getBaseRegister().equals(er)
+                    && lo.getLeastSignificantBitInBaseRegister() == 0
+                    && hi.getLeastSignificantBitInBaseRegister() == 8,
+                    "r" + (2 * n) + "/r" + (2 * n + 1) + " are the low/high bytes of er" + n);
+        }
 
         // call flow
         check(getFunctionAt(toAddr(0x0049)) != null, "CAL target 0049 became a function");

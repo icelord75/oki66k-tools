@@ -19,7 +19,9 @@ define register offset=0x00 size=1 [ AL AH ];
 define register offset=0x06 size=1 [ DPL DPH ];
 define register offset=0x0E size=1 [ PSWL PSWH ];
 define register offset=0x20 size=2 [ er0 er1 er2 er3 ];
-define register offset=0x30 size=1 [ r0 r1 r2 r3 r4 r5 r6 r7 ];
+# byte registers are the halves of the word registers (erN = r(2N+1):r(2N),
+# little endian), as in the CPU: a write to r1 changes er0
+define register offset=0x20 size=1 [ r0 r1 r2 r3 r4 r5 r6 r7 ];
 # PSW flags (per MSM66201 manual): ZF=zero, CF=carry/borrow, HC=half-carry
 define register offset=0x50 size=1 [ ZF CF HC ];
 

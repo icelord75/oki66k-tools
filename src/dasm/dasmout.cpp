@@ -82,9 +82,11 @@ static int output_unmasked_data(FILE *out, DASMOutput *dout, dasm_state *D, unsi
                 for(i=strlen(ihateC); i<25; i++) ihateC[i]=' ';
                 ihateC[i]=0;
         }
-        if(!D->mask[a] && (D->mask[a+2] || (a+2 == z)) && !D->mask[a+1] &&
+        // special case: only two bytes before code or the next line. Both
+        // bytes must lie before z, or the word is printed here and again by
+        // the next call (e.g. a comment line right on a DW)
+        if(a+2 <= z && !D->mask[a] && ((a+2 == z) || D->mask[a+2]) && !D->mask[a+1] &&
            dout->get_label(a+1)==NULL) {
-                // special case: only two bytes
                 unsigned addr = (D->rom[a+1]<<8)|D->rom[a];
                 const char *l = dout->get_label(addr);
                 if(addr > CODE_OFFSET && l)

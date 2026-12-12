@@ -13,6 +13,8 @@ static DASMOutput *_dout;
 // these are appropriate for Honda OBD1 ROMs but will probably need to
 // be overridden at the commandline.
 static unsigned tbladdr_lo=0x5465,tbladdr_hi=0x7ff0;
+// lowest value of a 16-bit immediate that is shown as a user ROM name
+static const unsigned ROMSYM_IMM_MIN = 0x400;
 // target chip (-m): selects the SFR name table
 static int chip = 66207;
 
@@ -54,12 +56,27 @@ static map<unsigned, string> _romsym, _ramsym;
 static multimap<unsigned, string> _comments;
 static vector<pair<unsigned, string> > _ramsym_order;
 
+// one line of any length, without the newline; false at end of file
+static bool read_line(FILE *fp, string &s)
+{
+        s.clear();
+        int c;
+        while((c = getc(fp)) != EOF) {
+                if(c == '\n') return true;
+                s += (char)c;
+        }
+        return !s.empty();
+}
+
 static int load_symbols(const char *fname)
 {
         FILE *fp = fopen(fname, "rt");
         if(!fp) { fprintf(stderr, "unable to open symbol file %s\n", fname); return -1; }
-        char line[1024]; int lineno = 0, n = 0;
-        while(fgets(line, sizeof(line), fp)) {
+        string sline; int lineno = 0, n = 0;
+        while(read_line(fp, sline)) {
+                vector<char> lbuf(sline.begin(), sline.end());
+                lbuf.push_back(0);
+                char *line = &lbuf[0];
                 lineno++;
                 char *nl = strpbrk(line, "\r\n"); if(nl) *nl = 0;
                 string comment;
@@ -239,8 +256,11 @@ extern "C" const char *get_romtable_label(unsigned addr)
         static char lbuf1[64], lbuf2[64];
         static char *lbuf=lbuf2;
         lbuf = (lbuf == lbuf1) ? lbuf2 : lbuf1;
+        // a user ROM name only from 0x400 up: below that a 16-bit immediate
+        // is as likely a RAM/SFR address or a plain constant (SUB A,#0043h
+        // is not "SUB A,#isr_serial")
         map<unsigned, string>::iterator u = _romsym.find(addr);
-        if(u != _romsym.end())
+        if(u != _romsym.end() && addr >= ROMSYM_IMM_MIN)
                 return u->second.c_str();
         if(!_dout->ignore(addr) &&
            (addr >= tbladdr_lo && addr < tbladdr_hi)) {
@@ -280,6 +300,55 @@ extern "C" void do_vcal(unsigned n)
         if(n < 8 && vcal_dd[n] >= 0) {
                 _D->dd = vcal_dd[n];    // mode after the service returns
                 dd_written = 1;
+        }
+}
+
+// ---- serial-port parameter table (Honda P13, -m 66911) ----
+// The port service reads parameter n through two tables: a word table of
+// pointers and a byte table of types (0 = subroutine, 1 = RAM byte, 2 = ROM
+// byte, 0xFF = zero). Type 0 entries are reached only by J [DP], so the code
+// walk never sees them. The routine is found by its bytes, not by address:
+//   CMPB A,#n-1 ; JGT ; CLRB ACCH ; MOV X1,A ; SLLB A          (C6 nn ... 50 53)
+//   LC A,ptrs[ACC] ; MOV DP,A ; LCB A,types[X1] ; CMPB A,#0 ; JNE +2 ; J [DP]
+// When the walk decodes that J [DP], every type 0 entry is queued with the DD,
+// LRB and USP of the jump.
+static int _ptab_jump = -1;             // address of the J [DP], -1 = not found
+static unsigned _ptab_ptrs, _ptab_types, _ptab_n;
+
+static void find_param_table(const unsigned char *rom)
+{
+        static const int sig[16] = { 0xB5,0x06,0xA9,-1,-1,0x52,0x90,0xAB,-1,-1,
+                                     0xC6,0x00,0xCE,0x02,0x92,0x22 };
+        _ptab_jump = -1;
+        for(unsigned a = 9; a + 16 <= 0x8000; a++) {
+                int k;
+                for(k=0; k<16; k++)
+                        if(sig[k] >= 0 && rom[a+k] != sig[k]) break;
+                if(k < 16) continue;
+                if(rom[a-9] != 0xC6 || rom[a-2] != 0x50 || rom[a-1] != 0x53) continue;
+                _ptab_ptrs = rom[a+3] | (rom[a+4] << 8);
+                _ptab_types = rom[a+8] | (rom[a+9] << 8);
+                _ptab_n = rom[a-8] + 1;
+                if(_ptab_ptrs + 2*_ptab_n > 0x8000 || _ptab_types + _ptab_n > 0x8000) continue;
+                _ptab_jump = a + 14;
+                return;
+        }
+}
+
+static void queue_param_subs(dasm_state *D, unsigned from)
+{
+        for(unsigned i=0; i<_ptab_n; i++) {
+                if(D->rom[_ptab_types+i] != 0) continue;
+                unsigned p = D->rom[_ptab_ptrs+2*i] | (D->rom[_ptab_ptrs+2*i+1] << 8);
+                if(p >= 0x8000) continue;
+                const char *l = _dout->get_label(p);
+                char lbuf[32];
+                if(!l) {
+                        sprintf(lbuf, "ser_param_%02x", i);
+                        _dout->add_label(p, lbuf);
+                        l = lbuf;
+                }
+                _dqueue->add(p, from, l, D->dd, D->lrb, D->usp);
         }
 }
 
@@ -338,6 +407,17 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 out->add_warn(pc, linebuf);
                                 break;
                         }
+                        // MB C,PSWH.4 copies DD to C, so the next JGE/JLT
+                        // branches on DD itself (vcal_7 does this): the
+                        // target runs in one mode and the fall-through in
+                        // the other, whatever mode the caller had
+                        int dd_branch = -1;     // DD at the branch target
+                        if(pc >= 2 && D->rom[pc-2] == 0xA2 && D->rom[pc-1] == 0x2C &&
+                           _rec[pc-2].valid && _rec[pc-2].len == 2 &&
+                           (D->rom[pc] == 0xCD || D->rom[pc] == 0xCA)) {
+                                dd_branch = D->rom[pc] == 0xCD ? 0 : 1;   // JGE: C=0
+                                D->dd = dd_branch;
+                        }
                         unsigned char dd_in = D->dd;
                         _recording = true;
                         _cur_targets.clear(); _cur_call = false;
@@ -373,6 +453,12 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                         out->add_warn(pc, "; warning: had to flip DD");
                                 }
                         }
+                        if(dd_branch >= 0) {
+                                D->dd = dd_branch ^ 1;  // fall-through
+                                sprintf(linebuf, "; DD = C: target DD=%d, fall-through DD=%d",
+                                        dd_branch, dd_branch ^ 1);
+                                out->add_warn(pc, linebuf);
+                        }
                         if(D->lrb == 0xffff)
                                 strcpy(lrb, "???");
                         else
@@ -407,6 +493,8 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 r.sets_dd = dd_written != 0;
                         }
                         _recording = false;
+                        if((int)pc == _ptab_jump)
+                                queue_param_subs(D, pc);
                         if(_cur_ret_dd >= 0) {
                                 sprintf(linebuf, "; DD=%d after return from %04X", _cur_ret_dd,
                                         (unsigned)_cur_call_target);
@@ -578,6 +666,7 @@ int main(int argc, char **argv)
         fclose(fp);
 
         if(symfile && load_symbols(symfile) < 0) return -1;
+        if(chip == 66911) find_param_table(rom);
         if(argv[3]) tbladdr_lo = hextoi(argv[3]);
         if(argv[4]) tbladdr_hi = hextoi(argv[4]);
 
@@ -604,13 +693,16 @@ int main(int argc, char **argv)
                 // init 66207 entry vectors
                 init_66207(&ds, &dq, &dout);
                 // named RAM addresses become EQUs at the top so the listing reassembles
+                // (built as a string: a fixed buffer cut long comments, also
+                // in the middle of a UTF-8 character)
                 for(size_t k=0; k<_ramsym_order.size(); k++) {
-                        char eq[256];
+                        char eq[160];
                         unsigned a = _ramsym_order[k].first;
-                        snprintf(eq, sizeof(eq), "%-23s EQU 0%04xh%s%s", _ramsym[a].c_str(), a,
-                                 _ramsym_order[k].second.empty() ? "" : "   ; ",
-                                 _ramsym_order[k].second.c_str());
-                        dout.add_ref(0, eq);
+                        snprintf(eq, sizeof(eq), "%-23s EQU 0%04xh", _ramsym[a].c_str(), a);
+                        string line = eq;
+                        if(!_ramsym_order[k].second.empty())
+                                line += "   ; " + _ramsym_order[k].second;
+                        dout.add_ref(0, line);
                 }
 
                 // add user table exclusion addresses

@@ -8,7 +8,7 @@
 								i=0x10; makesfr("SBYCON"); makesfr("WDT");
 								makesfr("PRPHF"); makesfr("STPACP");
 								i=0x18; makesfr("IRQ"); makesfr("IRQH");
-								makesfr("IE"); makesfr("IEH"); makesfr("EXION");
+								makesfr("IE"); makesfr("IEH"); makesfr("EXICON");
 								i=0x20; makesfr("P0"); makesfr("P0IO"); makesfr("P1"); makesfr("P1IO");
 								makesfr("P2"); makesfr("P2IO"); makesfr("P2SF");
 								i=0x28; makesfr("P3"); makesfr("P3IO"); makesfr("P3SF");

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OKI M66911 (Honda PGM-FI ECU, e.g. P13): 66207 instruction set,
+     M66911 peripheral map. Part of oki66k-tools. -->
+<language_definitions>
+  <language processor="OKI66911"
+            endian="little"
+            size="16"
+            variant="default"
+            version="1.0"
+            slafile="oki66911.sla"
+            processorspec="oki66911.pspec"
+            id="OKI:66911:LE:16:default">
+    <description>OKI M66911 16-bit MCU (66207 core, M66911 SFR names; no VCAL return assumption)</description>
+    <compiler name="default" spec="oki66911.cspec" id="default"/>
+  </language>
+  <language processor="OKI66911"
+            endian="little"
+            size="16"
+            variant="p13"
+            version="1.0"
+            slafile="oki66911_p13.sla"
+            processorspec="oki66911.pspec"
+            id="OKI:66911:LE:16:p13">
+    <description>OKI M66911 16-bit MCU, Honda P13 firmware (VCAL return DD ABI of P13)</description>
+    <compiler name="default" spec="oki66911.cspec" id="default"/>
+  </language>
+</language_definitions>

@@ -1,0 +1,78 @@
+// CI smoke test on ghidra/test/smoke.asm (assembled with asm662 -m 66911).
+// Run after SeedVectors:
+//   analyzeHeadless <proj> smoke -import smoke.bin -processor OKI:66911:LE:16:p13
+//     -preScript SeedVectors.java -postScript SmokeTest.java p13
+// The argument is the language variant: "p13" checks the P13 VCAL return ABI,
+// "default" checks that no VCAL assumption is made. Prints SMOKE OK or
+// SMOKE FAILED. Part of oki66k-tools.
+//@category OKI66K
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.address.Address;
+import ghidra.program.model.listing.Function;
+import ghidra.program.model.listing.Instruction;
+import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.Symbol;
+
+public class SmokeTest extends GhidraScript {
+    private int failures = 0;
+
+    private void check(boolean ok, String what) {
+        println((ok ? "  ok   - " : "  FAIL - ") + what);
+        if (!ok) failures++;
+    }
+
+    private String mnem(long a) {
+        Instruction i = getInstructionAt(toAddr(a));
+        return i == null ? "(none)" : i.getMnemonicString();
+    }
+
+    private String fname(long a) {
+        Function f = getFunctionAt(toAddr(a));
+        return f == null ? "(none)" : f.getName();
+    }
+
+    public void run() throws Exception {
+        String[] args = getScriptArgs();
+        boolean p13 = args.length == 0 || args[0].equals("p13");
+        println("smoke test, variant " + (p13 ? "p13" : "default"));
+
+        // vectors and handler names (SeedVectors + pspec vec_* symbols)
+        check(fname(0x0038).equals("isr_RESET"), "RESET handler named isr_RESET: " + fname(0x0038));
+        check(fname(0x0051).equals("isr_CRANK"), "vector 0x0A handler named isr_CRANK: " + fname(0x0051));
+        check(fname(0x0052).equals("isr_SERIAL"), "vector 0x20 handler named isr_SERIAL: " + fname(0x0052));
+        check(fname(0x0053).equals("isr_shared"), "shared stub named isr_shared: " + fname(0x0053));
+        check(fname(0x004E).equals("vcal_0"), "VCAL 0 service named vcal_0: " + fname(0x004E));
+        check(fname(0x004C).equals("vcal_1"), "VCAL 1 service named vcal_1: " + fname(0x004C));
+
+        // decoding and DD
+        check(mnem(0x0038).equals("LB_A_imm"), "LB A,#12h at 0038: " + mnem(0x0038));
+        check(mnem(0x003A).equals("VCAL_1"), "VCAL 1 at 003A: " + mnem(0x003A));
+        if (p13) {
+            check(mnem(0x003B).equals("ST_A_zp"), "word ST after VCAL 1 (P13 ABI): " + mnem(0x003B));
+        } else {
+            check(mnem(0x003B).equals("STB_A_zp"), "no VCAL assumption, STB after VCAL 1: " + mnem(0x003B));
+        }
+        check(mnem(0x003D).equals("VCAL_0"), "VCAL 0 at 003D: " + mnem(0x003D));
+        check(mnem(0x003E).equals("STB_A_zp"), "byte STB after VCAL 0: " + mnem(0x003E));
+        check(mnem(0x0040).equals("L_A_zp"), "L A,m_cap at 0040: " + mnem(0x0040));
+        check(mnem(0x0042).equals("ST_A_zp"), "ST A,m_ign1 at 0042: " + mnem(0x0042));
+
+        // M66911 SFR names in the DATA space
+        Address dataCap = currentProgram.getAddressFactory().getAddressSpace("DATA").getAddress(0x58);
+        Symbol cap = getSymbolAt(dataCap);
+        check(cap != null && cap.getName().equals("m_cap"), "DATA:0058 is m_cap: " + cap);
+        boolean refCap = false;
+        Instruction l = getInstructionAt(toAddr(0x0040));
+        if (l != null) {
+            for (Reference r : l.getReferencesFrom()) {
+                if (r.getToAddress().equals(dataCap)) refCap = true;
+            }
+        }
+        check(refCap, "L A,m_cap references DATA:0058");
+
+        // call flow
+        check(getFunctionAt(toAddr(0x0049)) != null, "CAL target 0049 became a function");
+
+        println(failures == 0 ? "SMOKE OK" : "SMOKE FAILED: " + failures + " check(s)");
+    }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- From VIRUXE/ghidra-oki66207 (public domain, The Unlicense), unchanged. -->
+<compiler_spec>
+  <global>
+    <range space="RAM"/>
+    <range space="DATA"/>
+  </global>
+
+  <!-- CAL/VCAL/RT use the system stack; SSP points at the next free slot -->
+  <stackpointer register="SSP" space="DATA"/>
+
+  <default_proto>
+    <prototype name="__asmcall" extrapop="2" stackshift="2">
+      <input>
+        <pentry minsize="1" maxsize="2">
+          <register name="A"/>
+        </pentry>
+      </input>
+      <output>
+        <pentry minsize="1" maxsize="2">
+          <register name="A"/>
+        </pentry>
+      </output>
+      <!-- Hand-written assembly, no ABI: treat the scratch file as clobbered so
+           the decompiler stops threading stale values (and extraout_* temps)
+           across call sites. -->
+      <killedbycall>
+        <register name="A"/>
+        <register name="X1"/>
+        <register name="X2"/>
+        <register name="DP"/>
+        <register name="er0"/>
+        <register name="er1"/>
+        <register name="er2"/>
+        <register name="er3"/>
+        <register name="ZF"/>
+        <register name="CF"/>
+        <register name="HC"/>
+      </killedbycall>
+      <unaffected>
+        <register name="SSP"/>
+        <register name="USP"/>
+      </unaffected>
+    </prototype>
+  </default_proto>
+</compiler_spec>

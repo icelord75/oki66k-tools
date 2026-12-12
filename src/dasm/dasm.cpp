@@ -16,6 +16,36 @@ static unsigned tbladdr_lo=0x5465,tbladdr_hi=0x7ff0;
 // target chip (-m): selects the SFR name table
 static int chip = 66207;
 
+// VCAL return ABI (-v): DD after VCAL n returns, -1 = unchanged. The
+// disassembler cannot follow a VCAL service back to its caller, so the mode
+// each service returns in is given here. "p13": checked in the code of all
+// Honda P13 images (VCAL 0,2 end in byte mode, 1,3,5,6 in word mode, 4,7
+// keep the caller's mode); default for -m 66911.
+static int vcal_dd[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+static const int vcal_dd_p13[8] = { 0, 1, 0, 1, -1, 1, 1, -1 };
+static const char *vcal_abi = NULL;
+
+// parse -v: "p13", "none" or a list like "0=0,1=1,3=1"
+static bool set_vcal_abi(const char *spec)
+{
+        for(int n=0; n<8; n++) vcal_dd[n] = -1;
+        if(!strcmp(spec, "none")) return true;
+        if(!strcmp(spec, "p13")) {
+                memcpy(vcal_dd, vcal_dd_p13, sizeof(vcal_dd));
+                return true;
+        }
+        const char *p = spec;
+        while(*p) {
+                if(p[0] < '0' || p[0] > '7' || p[1] != '=' || (p[2] != '0' && p[2] != '1'))
+                        return false;
+                vcal_dd[p[0]-'0'] = p[2]-'0';
+                p += 3;
+                if(*p == ',') p++;
+                else if(*p) return false;
+        }
+        return true;
+}
+
 // ---- user symbol file (-s): names and comments for known addresses ----
 //   ROM <hex> <name> [; comment]   label for code or a data table
 //   RAM <hex> <name> [; comment]   name for a RAM/SFR address (emitted as EQU)
@@ -57,9 +87,137 @@ static int load_symbols(const char *fname)
         fclose(fp);
         return n;
 }
+// ---- subroutine return mode (-c): DD after CAL/SCAL ----
+// The disassembler keeps the caller's DD after a call, but some subroutines
+// return in a fixed mode (e.g. they end with L A,er0 or LB A,ACC before RT).
+// dasm662 therefore runs several passes. After each pass it follows every
+// called subroutine through the code found so far to its RT instructions
+// (see classify). A subroutine that writes DD on every path and reaches all
+// its RTs in the same mode returns in that mode; the next pass continues
+// after each call to it in that mode and marks the place with
+// "; DD=n after return from XXXX". Stops when the set of such subroutines
+// no longer changes (at most 8 passes).
+extern "C" { int dd_written = 0; }      // set by any DD write while decoding
+
+struct insn_rec {
+        bool valid, ft, call, rt, indirect, sets_dd;
+        unsigned char dd_in, dd_out;
+        int call_target;                // CAL/SCAL target, -1 otherwise
+        unsigned len;
+        vector<unsigned> targets;       // jump/branch targets (not calls)
+};
+static vector<insn_rec> _rec(0x8000);
+static bool _recording = false;         // inside the decode of one instruction
+static vector<unsigned> _cur_targets;
+static bool _cur_call;
+static int _cur_call_target;            // CAL/SCAL target, -1 for others
+static int _cur_ret_dd;                 // DD applied after the call, -1 = none
+static bool call_dd_on = true;
+static map<unsigned, int> _ret_dd;      // subroutine -> DD after it returns
+static int _pass = 1;                   // current pass (-c)
+
+extern "C" void do_call(unsigned addr)
+{
+        _cur_call = true;
+        _cur_call_target = addr & 0xffff;
+        map<unsigned, int>::iterator r = _ret_dd.find(addr & 0xffff);
+        if(r != _ret_dd.end()) {
+                dd_written = 1;         // the call leaves a known mode
+                if(_D->dd != r->second) {
+                        _D->dd = r->second;
+                        _cur_ret_dd = r->second;
+                }
+        }
+}
+
+// Classification of a called subroutine by the mode it returns in:
+// 0 or 1 = always that mode, R_PASS = never writes DD (returns in the
+// caller's mode), R_MIXED = depends on the path or not known, R_UNKNOWN = not
+// classified yet (calls a subroutine that is not classified yet).
+enum { R_PASS = 2, R_MIXED = -1, R_UNKNOWN = -2 };
+static map<unsigned, int> _cls;
+
+static int cls_of(unsigned t)
+{
+        map<unsigned, int>::iterator c = _cls.find(t);
+        return c == _cls.end() ? R_UNKNOWN : c->second;
+}
+
+// Follow the code from entry (jumps and branches; calls by the class of the
+// called subroutine) keeping the DD value along each path: 2 = not written
+// yet on this path. Every RT must be reached either with DD written, all in
+// the same mode, or always unwritten.
+static int classify(unsigned entry)
+{
+        vector<char> seen(0x8000*3, 0);           // state = address*3 + DD
+        vector<pair<unsigned, int> > todo(1, make_pair(entry, 2));
+        int v = -1;
+        bool pass = false;
+        while(!todo.empty()) {
+                unsigned a = todo.back().first;
+                int dd = todo.back().second;
+                todo.pop_back();
+                if(a >= 0x8000 || seen[a*3+dd]) continue;
+                seen[a*3+dd] = 1;
+                const insn_rec &r = _rec[a];
+                if(!r.valid) continue;
+                if(r.indirect) return R_MIXED;
+                if(r.call_target >= 0) {
+                        int c = cls_of(r.call_target);
+                        if(c == R_UNKNOWN || c == R_MIXED) return c;
+                        if(c != R_PASS) dd = c;
+                } else if(r.sets_dd) {
+                        if(r.dd_out > 1) return R_MIXED;
+                        dd = r.dd_out;
+                }
+                if(r.rt) {
+                        if(dd > 1) pass = true;
+                        else if(v >= 0 && v != dd) return R_MIXED;
+                        else v = dd;
+                        continue;
+                }
+                if(r.ft) todo.push_back(make_pair(a + r.len, dd));
+                for(size_t k=0; k<r.targets.size(); k++) todo.push_back(make_pair(r.targets[k], dd));
+        }
+        if(pass) return v >= 0 ? R_MIXED : R_PASS;
+        return v >= 0 ? v : R_MIXED;              // no RT found
+}
+
+// after a pass: classify every called subroutine (repeated until stable, so
+// callers see the classes of their callees), then keep those that always
+// return in one mode. Returns true if that set changed.
+static bool update_ret_dd()
+{
+        vector<unsigned> targets;
+        vector<char> is_target(0x8000, 0);
+        for(unsigned a=0; a<0x8000; a++) {
+                int t = _rec[a].valid ? _rec[a].call_target : -1;
+                if(t >= 0 && t < 0x8000 && !is_target[t]) {
+                        is_target[t] = 1;
+                        targets.push_back(t);
+                }
+        }
+        _cls.clear();
+        for(int round = 0; round < 64; round++) {
+                bool changed = false;
+                for(size_t k=0; k<targets.size(); k++) {
+                        int c = classify(targets[k]);
+                        if(c != cls_of(targets[k])) { _cls[targets[k]] = c; changed = true; }
+                }
+                if(!changed) break;
+        }
+        map<unsigned, int> ret;
+        for(map<unsigned, int>::iterator c=_cls.begin(); c!=_cls.end(); ++c)
+                if(c->second == 0 || c->second == 1) ret[c->first] = c->second;
+        if(ret == _ret_dd) return false;
+        _ret_dd = ret;
+        return true;
+}
+
 extern "C" const char *get_rom_label(unsigned addr)
 {
         static char lbuf[64];
+        if(_recording && addr < 0x8000) _cur_targets.push_back(addr);
         if(addr >= 0x8000) {
                 // outside the 32K ROM image: nothing to follow or label
                 sprintf(lbuf, "0%04xh", addr);
@@ -117,7 +275,12 @@ const unsigned vcal_base=0x28;
 extern "C" void do_vcal(unsigned n)
 {
         unsigned addr = _D->rom[vcal_base+n*2]|(_D->rom[vcal_base+n*2+1]<<8);
-        get_rom_label(addr);
+        get_rom_label(addr);            // queues the service with the caller's DD
+        _cur_call = true;
+        if(n < 8 && vcal_dd[n] >= 0) {
+                _D->dd = vcal_dd[n];    // mode after the service returns
+                dd_written = 1;
+        }
 }
 
 // D->dd: 0 or 1, or 2 = unknown (after a write to PSW/PSWH whose value
@@ -175,12 +338,18 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 out->add_warn(pc, linebuf);
                                 break;
                         }
+                        unsigned char dd_in = D->dd;
+                        _recording = true;
+                        _cur_targets.clear(); _cur_call = false;
+                        _cur_call_target = -1; _cur_ret_dd = -1; dd_written = 0;
                         d = f(D, buf);
                         if(d == -1 && D->dd > 1) {
                                 // DD unknown: take the first value that decodes
                                 D->dd = 1;
+                                _cur_targets.clear(); _cur_call = false; _cur_call_target = -1; _cur_ret_dd = -1; dd_written = 0;
                                 if((d=f(D, buf)) == -1) {
                                         D->dd = 0;
+                                        _cur_targets.clear(); _cur_call = false; _cur_call_target = -1; _cur_ret_dd = -1; dd_written = 0;
                                         d = f(D, buf);
                                 }
                                 if(d == -1) {
@@ -194,6 +363,7 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                                 out->add_warn(pc, linebuf);
                         } else if(d == -1) {
                                 D->dd^=1;
+                                _cur_targets.clear(); _cur_call = false; _cur_call_target = -1; _cur_ret_dd = -1; dd_written = 0;
                                 if((d=f(D, buf)) == -1) {
                                         sprintf(linebuf, "; invalid opcode encountered @%04X;"
                                                 " halting", pc);
@@ -221,6 +391,27 @@ void dasm(dasm_state *D, DASMQueue *dqueue, DASMOutput *out)
                         }
                         out->add_line(pc, linebuf);
                         for(i=0; i<d; i++) D->mask[pc+i] = 1;
+                        {
+                                insn_rec &r = _rec[pc];
+                                r.valid = true;
+                                r.len = d;
+                                r.dd_in = dd_in;
+                                r.dd_out = D->dd;
+                                r.ft = (D->pc == pc + (unsigned)d);
+                                r.call = _cur_call;
+                                r.rt = (D->rom[pc] == 0x01);            // RT (not RTI)
+                                r.indirect = !r.ft && !r.rt && _cur_targets.empty()
+                                        && D->rom[pc] != 0x02 && D->rom[pc] != 0xff;
+                                r.targets = _cur_call ? vector<unsigned>() : _cur_targets;
+                                r.call_target = _cur_call_target;
+                                r.sets_dd = dd_written != 0;
+                        }
+                        _recording = false;
+                        if(_cur_ret_dd >= 0) {
+                                sprintf(linebuf, "; DD=%d after return from %04X", _cur_ret_dd,
+                                        (unsigned)_cur_call_target);
+                                out->add_warn(pc + d, linebuf);
+                        }
                 }
         }
 }
@@ -283,6 +474,24 @@ void init_66207(dasm_state *D, DASMQueue *q, DASMOutput *out)
         out->add_label(CODE_OFFSET, "code_start");
         if(chip == 66911)
                 out->add_ref(0, "; M66911 SFR names: assemble with asm662 -m 66911");
+        {
+                char abi[128];
+                int len = snprintf(abi, sizeof(abi), "; DD after VCAL return (-v %s):",
+                                   vcal_abi ? vcal_abi : "none");
+                bool any = false;
+                for(int n=0; n<8; n++)
+                        if(vcal_dd[n] >= 0) {
+                                len += snprintf(abi+len, sizeof(abi)-len, " %d=%d", n, vcal_dd[n]);
+                                any = true;
+                        }
+                if(any) out->add_ref(0, abi);
+                if(!_ret_dd.empty()) {
+                        snprintf(abi, sizeof(abi), "; DD after return: %u subroutines return in a fixed mode"
+                                 " (-c on, %d passes), see \"DD=n after return\" lines",
+                                 (unsigned)_ret_dd.size(), _pass);
+                        out->add_ref(0, abi);
+                }
+        }
         out->add_ref(0, "org 0000h");
 }
 
@@ -295,9 +504,6 @@ unsigned hextoi(const char *s)
 
 int main(int argc, char **argv)
 {
-        dasm_state ds;
-        DASMOutput dout;
-        DASMQueue dq;
         FILE *fp;
         const char *symfile = NULL;
 
@@ -309,6 +515,19 @@ int main(int argc, char **argv)
                 }
                 if(!strcmp(argv[i], "-s") && i+1 < argc) {
                         symfile = argv[i+1];
+                } else if(!strcmp(argv[i], "-v") && i+1 < argc) {
+                        vcal_abi = argv[i+1];
+                        if(!set_vcal_abi(vcal_abi)) {
+                                fprintf(stderr, "bad -v %s (use p13, none or a list like 1=1,3=1)\n", vcal_abi);
+                                return 1;
+                        }
+                } else if(!strcmp(argv[i], "-c") && i+1 < argc) {
+                        if(!strcmp(argv[i+1], "on")) call_dd_on = true;
+                        else if(!strcmp(argv[i+1], "off")) call_dd_on = false;
+                        else {
+                                fprintf(stderr, "bad -c %s (use on or off)\n", argv[i+1]);
+                                return 1;
+                        }
                 } else if(!strcmp(argv[i], "-m") && i+1 < argc) {
                         chip = atoi(argv[i+1]);
                         if(chip != 66207 && chip != 66911) {
@@ -320,11 +539,20 @@ int main(int argc, char **argv)
                 argc -= 2; i--;
         }
 
+        if(!vcal_abi && chip == 66911) {
+                vcal_abi = "p13";
+                set_vcal_abi(vcal_abi);
+        }
+
         if(argc < 3) {
                 printf("dasm662 %s\n", OKI66K_VERSION);
-                printf("usage: %s [-m chip] [-s symfile] <binfile> <outfile> [min tableaddr] "
+                printf("usage: %s [-m chip] [-v vcalabi] [-c on|off] [-s symfile] <binfile> <outfile> [min tableaddr] "
                        "[max tableaddr] [ignore tableaddr...]\n", argv[0]);
                 printf("\t-m chip: SFR names for 66207 (default) or 66911 (Honda M66911, e.g. P13)\n"
+                       "\t-v vcalabi: DD after each VCAL returns: p13 (default with -m 66911),\n"
+                       "\t  none (default with -m 66207) or a list n=dd, e.g. 1=1,3=1\n"
+                       "\t-c on|off: continue after CAL/SCAL in the mode the subroutine\n"
+                       "\t  returns in, found over several passes (default on)\n"
                        "\t-V: print the version\n");
                 printf("\t-s symfile: names/comments for known addresses, lines of\n"
                        "\t  ROM <hex> <name> [; comment] | RAM <hex> <name> [; comment] | CMT <hex> ; text\n");
@@ -335,21 +563,68 @@ int main(int argc, char **argv)
                 return 0;
         }
 
-        // mask all ROM as unseen data
-        memset(ds.mask, 0, sizeof(ds.mask));
-        memset(ds.rom, 0xff, sizeof(ds.rom));
-
+        static unsigned char rom[32768];
+        memset(rom, 0xff, sizeof(rom));
         fp = fopen(argv[1], "rb");
         if(!fp) {
                 printf("unable to open %s\n", argv[1]);
                 return -1;
         }
-        if(fread(ds.rom, 1, sizeof(ds.rom), fp) == 0) {
+        if(fread(rom, 1, sizeof(rom), fp) == 0) {
                 printf("unable to read %s\n", argv[1]);
                 fclose(fp);
                 return -1;
         }
         fclose(fp);
+
+        if(symfile && load_symbols(symfile) < 0) return -1;
+        if(argv[3]) tbladdr_lo = hextoi(argv[3]);
+        if(argv[4]) tbladdr_hi = hextoi(argv[4]);
+
+        // one pass per round of subroutine return modes (-c); only the last
+        // pass is written out
+        dasm_state *pds = NULL;
+        DASMOutput *pdout = NULL;
+        for(_pass = 1; ; _pass++) {
+                delete pds; delete pdout;
+                pds = new dasm_state;
+                pdout = new DASMOutput;
+                DASMQueue dq;
+                dasm_state &ds = *pds;
+                DASMOutput &dout = *pdout;
+                // mask all ROM as unseen data
+                memset(ds.mask, 0, sizeof(ds.mask));
+                memcpy(ds.rom, rom, sizeof(ds.rom));
+                for(size_t k=0; k<_rec.size(); k++) _rec[k] = insn_rec();
+
+                // user labels go in first, so they win over generated names
+                for(map<unsigned, string>::iterator u=_romsym.begin(); u!=_romsym.end(); ++u)
+                        dout.add_label(u->first, u->second);
+
+                // init 66207 entry vectors
+                init_66207(&ds, &dq, &dout);
+                // named RAM addresses become EQUs at the top so the listing reassembles
+                for(size_t k=0; k<_ramsym_order.size(); k++) {
+                        char eq[256];
+                        unsigned a = _ramsym_order[k].first;
+                        snprintf(eq, sizeof(eq), "%-23s EQU 0%04xh%s%s", _ramsym[a].c_str(), a,
+                                 _ramsym_order[k].second.empty() ? "" : "   ; ",
+                                 _ramsym_order[k].second.c_str());
+                        dout.add_ref(0, eq);
+                }
+
+                // add user table exclusion addresses
+                for(int i=5; i<argc; i++) {
+                        // treat these as table exclusions instead
+                        dout.add_ignore(hextoi(argv[i]));
+                }
+
+                // perform disassembly
+                dasm(&ds, &dq, &dout);
+                if(!call_dd_on || _pass >= 8 || !update_ret_dd()) break;
+        }
+        dasm_state &ds = *pds;
+        DASMOutput &dout = *pdout;
 
         if(!strcmp(argv[2], "-")) {
                 fp = stdout;
@@ -360,39 +635,6 @@ int main(int argc, char **argv)
                         return -1;
                 }
         }
-
-        if(symfile) {
-                int n = load_symbols(symfile);
-                if(n < 0) return -1;
-                // user labels go in first, so they win over generated names
-                for(map<unsigned, string>::iterator u=_romsym.begin(); u!=_romsym.end(); ++u)
-                        dout.add_label(u->first, u->second);
-        }
-
-        // init 66207 entry vectors
-        init_66207(&ds, &dq, &dout);
-        // named RAM addresses become EQUs at the top so the listing reassembles
-        for(size_t k=0; k<_ramsym_order.size(); k++) {
-                char eq[256];
-                unsigned a = _ramsym_order[k].first;
-                snprintf(eq, sizeof(eq), "%-23s EQU 0%04xh%s%s", _ramsym[a].c_str(), a,
-                         _ramsym_order[k].second.empty() ? "" : "   ; ",
-                         _ramsym_order[k].second.c_str());
-                dout.add_ref(0, eq);
-        }
-
-        if(argv[3]) tbladdr_lo = hextoi(argv[3]);
-        if(argv[4]) tbladdr_hi = hextoi(argv[4]);
-
-        // add user table exclusion addresses
-        for(int i=5; i<argc; i++) {
-//		dq.add(addr, 0xffff, string("user_")+argv[i], 0, 0xffff);
-                // treat these as table exclusions instead
-                dout.add_ignore(hextoi(argv[i]));
-        }
-
-        // perform disassembly
-        dasm(&ds, &dq, &dout);
 
         // note: at this point, we can add more entry points and incrementally
         // call dasm(), marking more blocks of code each time.  i.e. for an

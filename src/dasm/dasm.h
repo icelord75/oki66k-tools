@@ -16,6 +16,8 @@ extern const char *get_rom_label(unsigned addr);
 extern const char *get_romtable_label(unsigned addr);
 extern const char *get_ram_label(unsigned addr, int digits);
 extern void do_vcal(unsigned n);
+extern void do_call(unsigned addr);
+extern int dd_written;
 
 static inline int _abs(int x) { return x<0? -x:x; }
 

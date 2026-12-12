@@ -1,0 +1,65 @@
+name: ghidra-module
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # release tag Ghidra_<VER>_build, asset ghidra_<VER>_PUBLIC_<DATE>.zip,
+  # unpacks to ghidra_<VER>_PUBLIC/
+  GHIDRA_VER: '12.1.2'
+  GHIDRA_DATE: '20260605'
+  GHIDRA_SHA256: 'b62e81a0390618466c019c60d8c2f796ced2509c4c1aea4a37644a77272cf99d'
+
+jobs:
+  oki66911:
+    name: OKI66911 specs, SLEIGH, headless smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build asm662 and dasm662
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bison
+          make -C src
+
+      - name: Committed specs are up to date
+        run: make -C ghidra check
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Ghidra
+        id: cache-ghidra
+        uses: actions/cache@v4
+        with:
+          path: ~/ghidra
+          key: ghidra-${{ env.GHIDRA_VER }}-${{ env.GHIDRA_DATE }}
+
+      - name: Install Ghidra
+        if: steps.cache-ghidra.outputs.cache-hit != 'true'
+        run: |
+          set -eux
+          url="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_${GHIDRA_VER}_build/ghidra_${GHIDRA_VER}_PUBLIC_${GHIDRA_DATE}.zip"
+          curl -fsSL -o /tmp/ghidra.zip "$url"
+          echo "${GHIDRA_SHA256}  /tmp/ghidra.zip" | sha256sum -c -
+          unzip -q /tmp/ghidra.zip -d /tmp/ghidra-unpack
+          mkdir -p ~/ghidra
+          mv "/tmp/ghidra-unpack/ghidra_${GHIDRA_VER}_PUBLIC" ~/ghidra/install
+
+      - name: Compile SLEIGH, install, smoke test (p13 and default variants)
+        run: make -C ghidra smoke GHIDRA=$HOME/ghidra/install
+
+      - name: Module archive
+        run: make -C ghidra dist GHIDRA=$HOME/ghidra/install GHIDRA_VER=${GHIDRA_VER}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oki66k-tools-ghidra
+          path: release/oki66k-tools-ghidra-*.zip*
+          if-no-files-found: error

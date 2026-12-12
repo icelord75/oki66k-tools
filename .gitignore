@@ -14,3 +14,10 @@ src/asm/parser.h
 # release archives (published as GitHub Release assets)
 release/
 *.bak-*
+__pycache__/
+# Ghidra module build outputs
+ghidra/OKI66911/data/languages/*.sla
+ghidra/test/smoke.bin
+ghidra/out/
+ghidra/smoke-proj/
+ghidra/*.log

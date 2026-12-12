@@ -1,0 +1,21 @@
+# OKI M66911, Honda P13 firmware.
+#
+# Ghidra cannot carry a callee's DD (word/byte mode) change back to the
+# caller, so the DD in which each VCAL service returns is declared here.
+# Checked in the code of all 12 P13 images in ROM/ (identical VCAL table
+# 0x28-0x37 and identical service code):
+#   VCAL 0 (0x439E) starts with LB A,ACC, ends in byte mode     -> DD=0
+#   VCAL 1 (0x4405) CLR A / LC A,... before RT, word result     -> DD=1
+#   VCAL 2 (0x43DA) LB A,ACC, then jumps into VCAL 0            -> DD=0
+#   VCAL 3 (0x446B) LB A,ACC, then jumps into VCAL 1            -> DD=1
+#   VCAL 4 (0x3692) leaves DD as it was                          (not set)
+#   VCAL 5 (0x449F) L A,ACC, word saturating add                -> DD=1
+#   VCAL 6 (0x449E) L A,[DP], then falls into VCAL 5            -> DD=1
+#   VCAL 7 (0x448E) negates A in the caller's mode, keeps DD     (not set)
+@define VCAL0_RET_DD "0"
+@define VCAL1_RET_DD "1"
+@define VCAL2_RET_DD "0"
+@define VCAL3_RET_DD "1"
+@define VCAL5_RET_DD "1"
+@define VCAL6_RET_DD "1"
+@include "oki66911.slaspec"

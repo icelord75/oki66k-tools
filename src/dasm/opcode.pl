@@ -275,6 +275,20 @@ sub process
 			push @actions, "do_vcal($1);\n";
 		}
 
+		# track direct calls (CAL addr16, SCAL rel8): the mode a subroutine
+		# returns in is applied after the call (see do_call in dasm.cpp)
+		if($cond eq 'L') {
+			my $t;
+			if($instr =~ /^SCAL/) {
+				my $k = idx_of(\@opc, "rel8");
+				$t = "D->pc+((signed char)op[$k])+".($#opc+1);
+			} else {
+				my $k = idx_of(\@opc, "addrl");
+				$t = "(op[".($k+1)."]<<8)|op[$k]";
+			}
+			push @actions, "do_call($t);";
+		}
+
 		# decide whether or not to update the program counter
 		if($cond eq 'I' || $cond eq 'J') {
 			# indirect jump.. we have no idea what to do here, so leave PC
@@ -284,6 +298,10 @@ sub process
 			# everything else - increment PC as normal
 			push @actions, "D->pc += ".($#opc+1).";";
 		}
+
+		# every write to DD also raises dd_written: dasm.cpp uses it to see
+		# whether a subroutine sets the mode it returns in
+		s/(D->dd (?:=|\^=) [^;]+;)/{ $1 dd_written = 1; }/ foreach @actions;
 
 		add_instr(\@opc, \@param, $instr, $dd, \@actions);
 	}

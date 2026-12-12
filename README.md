@@ -171,6 +171,37 @@ Ghidra находит 174 функции, все декомпилируются 
 
 Только Ghidra находит 9 подпрограмм диспетчера параметров порта (0x4C25–0x4F8A): `dasm662` не проходит через `J [DP]`.
 
+### GhydraMCP: доступ к открытой Ghidra из командной строки
+
+[GhydraMCP](https://github.com/starsong-consulting/GhydraMCP) — плагин Ghidra и CLI `ghydra`. Плагин поднимает в Ghidra REST API, а `ghydra` обращается к нему из терминала: список функций, декомпиляция, перекрёстные ссылки, переименования. Через тот же API работает MCP-мост `ghydramcp` для ИИ-ассистентов. Проверено с версией 3.0.0-rc.1 и Ghidra 12.1.2.
+
+**Безопасность.** У API нет авторизации, а через него можно не только читать, но и менять программу и запускать скрипты. По умолчанию плагин слушает все сетевые интерфейсы. Перед установкой ограничьте его локальным адресом: добавьте строку в `support/launch.properties` Ghidra. Тогда ограничение действует при любом способе запуска.
+
+    VMARGS=-Dghidra.mcp.bind.host=127.0.0.1
+
+Вместо этого можно задавать переменную окружения `GHYDRA_BIND_HOST=127.0.0.1` при каждом запуске Ghidra. Проверка после запуска: `ss -ltn | grep 819` должен показывать только `127.0.0.1`.
+
+Установка:
+
+1. Скачать из [релизов](https://github.com/starsong-consulting/GhydraMCP/releases) архив `Ghydra-<версия>-ghidra12.1.2.zip` (под свою версию Ghidra) и сверить sha256 с указанным в релизе.
+2. В Ghidra: **File → Install Extensions → +**, выбрать архив, перезапустить Ghidra. Вручную: распаковать в `~/.config/ghidra/ghidra_12.1.2_PUBLIC/Extensions/`.
+3. Открыть прошивку в CodeBrowser. Если окно о новых плагинах не появилось: **File → Configure → Developer → GhydraPlugin**, затем **File → Save Tool**.
+4. CLI: `pipx install "git+https://github.com/starsong-consulting/GhydraMCP@v3.0.0-rc.1"`.
+
+Каждое окно Ghidra получает свой порт: окно проекта — 8192, первый CodeBrowser — 8193 и так далее. Примеры для P13:
+
+```bash
+ghydra instances list
+ghydra --port 8193 functions list
+ghydra --port 8193 functions decompile --address 46fb
+ghydra --port 8193 xrefs list --to-addr 46fb
+ghydra --port 8193 --json functions list | jq '.result[].name'
+```
+
+Если плагин включили, когда программа уже была открыта, CodeBrowser отвечает `NO_PROGRAM_LOADED`. Закройте окно CodeBrowser и откройте программу заново.
+
+В headless-режиме (`make -C ghidra rom`) плагин не запускается, ему нужен открытый CodeBrowser. Декомпилятор Ghidra на коде 66K местами теряет арифметику над регистрами `r0`–`r7`, поэтому выводы сверяйте с листингом `dasm662`.
+
 ### Цели make
 
 | Цель | Что делает |

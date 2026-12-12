@@ -41,7 +41,15 @@ lexer.o: lexer.c asm662.h parser.h opcode_kw.h
 sym.o: sym.cpp asm662.h
 	$(CXX) $(CXXFLAGS) -c -o $@ sym.cpp
 
-clean:
-	rm -f asm662 $(OBJS) $(GEN)
+# build id for -V: git describe of the checkout ("dev" outside git);
+# version.h is rewritten only when the id changes
+GITREV := $(shell git describe --always --dirty 2>/dev/null || echo dev)
+../version.h: FORCE
+	@echo '#define OKI66K_VERSION "$(GITREV)"' > $@.tmp
+	@cmp -s $@.tmp $@ || mv $@.tmp $@
+	@rm -f $@.tmp
 
-.PHONY: clean
+clean:
+	rm -f asm662 $(OBJS) $(GEN) ../version.h
+
+.PHONY: clean FORCE

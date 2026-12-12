@@ -9,7 +9,7 @@
 #                  ROM, SYM and OUT may be absolute paths with spaces
 #                  headless import, DD after calls, LRB/USP values, symbols,
 #                  all.c, comparison with dasm662
-#   make dist      release/oki66k-tools-ghidra-<version>-ghidra<ver>.zip
+#   make dist      release/oki66k-tools-ghidra-<commit>-ghidra<ver>.zip
 #
 # GHIDRA defaults to ~/opt/ghidra_12.1.2_PUBLIC; PROJ is where Ghidra
 # projects go (keep it out of synced folders: Ghidra lock files).
@@ -26,7 +26,7 @@ PY         ?= python3 -I
 
 SRC     := ../src
 LANG    := OKI66911/data/languages
-VERSION := $(shell sed -n 's/.*OKI66K_VERSION "\(.*\)".*/\1/p' $(SRC)/version.h)
+VERSION := $(shell git describe --always --dirty 2>/dev/null || echo dev)
 HEADLESS ?= "$(GHIDRA)/support/analyzeHeadless"
 SLEIGH   ?= "$(GHIDRA)/support/sleigh"
 SCRIPTS  = -scriptPath "$(CURDIR)/OKI66911/ghidra_scripts;$(CURDIR)/test"

@@ -28,7 +28,15 @@ dasm.o: dasm.cpp dasm.h dasmq.h dasmout.h ../66207_regs.h ../66911_regs.h ../ver
 dasmout.o: dasmout.cpp dasmout.h dasm.h
 	$(CXX) $(CXXFLAGS) -c -o $@ dasmout.cpp
 
-clean:
-	rm -f dasm662 $(OBJS)
+# build id for -V: git describe of the checkout ("dev" outside git);
+# version.h is rewritten only when the id changes
+GITREV := $(shell git describe --always --dirty 2>/dev/null || echo dev)
+../version.h: FORCE
+	@echo '#define OKI66K_VERSION "$(GITREV)"' > $@.tmp
+	@cmp -s $@.tmp $@ || mv $@.tmp $@
+	@rm -f $@.tmp
 
-.PHONY: clean
+clean:
+	rm -f dasm662 $(OBJS) ../version.h
+
+.PHONY: clean FORCE

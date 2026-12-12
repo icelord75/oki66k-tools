@@ -8,11 +8,20 @@
 //@category OKI66K
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.address.AddressSpace;
 import ghidra.program.model.lang.Register;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.Symbol;
+import ghidra.program.model.symbol.SymbolType;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class SmokeTest extends GhidraScript {
     private int failures = 0;
@@ -87,6 +96,45 @@ public class SmokeTest extends GhidraScript {
         // call flow
         check(getFunctionAt(toAddr(0x0049)) != null, "CAL target 0049 became a function");
 
+        // ImportSym: a name that moved to another address in the symbol file
+        // leaves the old address; labels from other sources stay
+        importSymMovedName();
+
         println(failures == 0 ? "SMOKE OK" : "SMOKE FAILED: " + failures + " check(s)");
+    }
+
+    // addresses (hex) of the global labels with this name and source
+    private List<String> labelsNamed(String name, SourceType src) {
+        List<String> at = new ArrayList<>();
+        for (Symbol s : currentProgram.getSymbolTable().getGlobalSymbols(name)) {
+            if (s.getSymbolType() == SymbolType.LABEL && s.getSource() == src) {
+                at.add(String.format("%04x", s.getAddress().getOffset()));
+            }
+        }
+        Collections.sort(at);
+        return at;
+    }
+
+    private void importSymMovedName() throws Exception {
+        AddressSpace data = currentProgram.getAddressFactory().getAddressSpace("DATA");
+        String name = "smoke_moved";
+        // an earlier import put the name at 0300; the user has a label of the same name at 0302
+        createLabel(data.getAddress(0x300), name, true, SourceType.IMPORTED);
+        createLabel(data.getAddress(0x302), name, true, SourceType.USER_DEFINED);
+        File sym = File.createTempFile("smoke", ".sym");
+        sym.deleteOnExit();
+        Files.writeString(sym.toPath(), "RAM 0304 " + name + " ; moved here\n", StandardCharsets.UTF_8);
+        for (int pass = 1; pass <= 2; pass++) {
+            runScript("ImportSym.java", new String[] { sym.getPath() });
+            Symbol at304 = getSymbolAt(data.getAddress(0x304));
+            check(at304 != null && at304.getName().equals(name),
+                    "ImportSym pass " + pass + ": DATA:0304 is " + name + ": " + at304);
+            check(labelsNamed(name, SourceType.IMPORTED).equals(List.of("0304")),
+                    "ImportSym pass " + pass + ": imported " + name + " only at 0304: "
+                    + labelsNamed(name, SourceType.IMPORTED));
+            check(labelsNamed(name, SourceType.USER_DEFINED).equals(List.of("0302")),
+                    "ImportSym pass " + pass + ": user label " + name + " at 0302 kept: "
+                    + labelsNamed(name, SourceType.USER_DEFINED));
+        }
     }
 }

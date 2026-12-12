@@ -4,6 +4,9 @@
 //   RAM <hex> <name> [; comment]  -> label in the DATA space (SFRs, RAM)
 //   CMT <hex> ; text              -> EOL comment in program memory
 // Lines starting with ';' and empty lines are skipped. The file is UTF-8.
+// Importing again after the file changed is safe: if a name moved to another
+// address, the label an earlier import left at the old address is deleted.
+// Only imported labels are deleted; user and analysis labels stay.
 //
 // Run: analyzeHeadless ... -postScript ImportSym.java /path/P13.sym
 // or from the Script Manager (asks for the file). Part of oki66k-tools.
@@ -14,6 +17,7 @@ import ghidra.program.model.address.AddressSpace;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.symbol.SourceType;
 import ghidra.program.model.symbol.Symbol;
+import ghidra.program.model.symbol.SymbolType;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -24,6 +28,8 @@ import java.util.regex.Pattern;
 public class ImportSym extends GhidraScript {
     private static final Pattern LINE = Pattern.compile(
             "^(ROM|RAM|CMT)\\s+([0-9A-Fa-f]+)\\s*([^;\\s]*)\\s*(?:;\\s?(.*))?$");
+
+    private int moved = 0;
 
     public void run() throws Exception {
         String[] args = getScriptArgs();
@@ -58,6 +64,7 @@ public class ImportSym extends GhidraScript {
                     Address a = code.getAddress(off);
                     Function fn = getFunctionAt(a);
                     if (fn != null) {
+                        dropMoved(a, name);
                         fn.setName(name, SourceType.IMPORTED);
                     } else {
                         label(a, name);
@@ -81,12 +88,13 @@ public class ImportSym extends GhidraScript {
                 bad++;
             }
         }
-        println(String.format("ImportSym: ROM %d, RAM %d, CMT %d, errors %d%s", rom, ram, cmt, bad,
+        println(String.format("ImportSym: ROM %d, RAM %d, CMT %d, moved %d, errors %d%s", rom, ram, cmt, moved, bad,
                 noComment > 0 ? ", RAM comments without a DATA memory block: " + noComment : ""));
     }
 
     // make name the primary label at a; keep other labels (e.g. SFR names)
     private void label(Address a, String name) throws Exception {
+        dropMoved(a, name);
         for (Symbol s : currentProgram.getSymbolTable().getSymbols(a)) {
             if (s.getName().equals(name)) {
                 s.setPrimary();
@@ -95,6 +103,20 @@ public class ImportSym extends GhidraScript {
         }
         Symbol s = createLabel(a, name, true, SourceType.IMPORTED);
         s.setPrimary();
+    }
+
+    // A name that moved to another address in the symbol file: delete the
+    // imported global labels with this name at other addresses (left by an
+    // earlier import). Labels from other sources (user, analysis) stay.
+    private void dropMoved(Address a, String name) {
+        for (Symbol s : currentProgram.getSymbolTable().getGlobalSymbols(name)) {
+            if (s.getSymbolType() == SymbolType.LABEL && s.getSource() == SourceType.IMPORTED
+                    && !s.getAddress().equals(a)) {
+                println("ImportSym: " + name + " moved from " + s.getAddress() + " to " + a);
+                s.delete();
+                moved++;
+            }
+        }
     }
 
     private void appendEol(Address a, String text) {

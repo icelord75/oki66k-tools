@@ -59,6 +59,9 @@ check:
 	fi
 
 sla: specs
+	@# oki66911_p13.slaspec includes oki66911.slaspec; sleigh -a only looks at
+	@# the date of each slaspec itself, so drop a .sla older than the generated one
+	@for f in $(LANG)/*.sla; do [ $$f -nt $(LANG)/oki66911.slaspec ] || rm -f $$f; done
 	$(SLEIGH) -a $(LANG) 2>&1 | tee sleigh.log
 	@! grep -E '^ERROR|No output produced' sleigh.log
 	@test -f $(LANG)/oki66911.sla && test -f $(LANG)/oki66911_p13.sla

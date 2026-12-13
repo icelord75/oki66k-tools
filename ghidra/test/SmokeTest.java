@@ -129,6 +129,46 @@ public class SmokeTest extends GhidraScript {
                   "LB zero sets zero flag");
             check(emu.step(monitor) && !emu.readRegister("PSWH").testBit(6),
                   "L nonzero clears zero flag");
+
+            // DIVB: A / r0 -> A, rest r1; DIV: er0:A / er2 -> er0:A, rest er1.
+            // C = divisor 0 (P13 0x348E: DIV; JLT gives phase 0 for interval 0)
+            emu.writeRegister("PC", 0x1A0);
+            emu.writeRegister("PSWH", 0x80);
+            emu.writeRegister("A", 0x0123);
+            emu.writeRegister("r0", 0x0A);
+            check(emu.step(monitor) && emu.readRegister("A").intValue() == 0x1D
+                    && emu.readRegister("r1").intValue() == 1
+                    && !emu.readRegister("PSWH").testBit(7),
+                  "DIVB 123h/0Ah: A 1Dh, r1 1, C 0: A " + emu.readRegister("A").toString(16)
+                  + " r1 " + emu.readRegister("r1").toString(16));
+            emu.writeRegister("PSWH", 0x80);
+            emu.writeRegister("er0", 0x0002);
+            emu.writeRegister("A", 0xB1E1);
+            emu.writeRegister("er2", 0x0010);
+            check(emu.step(monitor) && emu.readRegister("er0").intValue() == 0
+                    && emu.readRegister("A").intValue() == 0x2B1E
+                    && emu.readRegister("er1").intValue() == 1
+                    && !emu.readRegister("PSWH").testBit(7),
+                  "DIV 2B1E1h/10h: er0:A 0:2B1Eh, er1 1, C 0: er0 "
+                  + emu.readRegister("er0").toString(16) + " A " + emu.readRegister("A").toString(16)
+                  + " er1 " + emu.readRegister("er1").toString(16));
+            // the real CPU goes on with C = 1; Ghidra's emulator stops at the
+            // division, after C is written
+            emu.writeRegister("PC", 0x1A0);
+            emu.writeRegister("PSWH", 0x00);
+            emu.writeRegister("A", 0x0123);
+            emu.writeRegister("r0", 0);
+            boolean st = emu.step(monitor);
+            check(emu.readRegister("PSWH").testBit(7),
+                  "DIVB by 0 sets C (emulator: step " + st + ", " + emu.getLastError() + ")");
+            emu.writeRegister("PC", 0x1A2);
+            emu.writeRegister("PSWH", 0x00);
+            emu.writeRegister("er0", 0x0002);
+            emu.writeRegister("A", 0xB1E1);
+            emu.writeRegister("er2", 0);
+            st = emu.step(monitor);
+            check(emu.readRegister("PSWH").testBit(7),
+                  "DIV by 0 sets C, JLT taken (emulator: step " + st + ", " + emu.getLastError() + ")");
         } finally {
             emu.dispose();
         }

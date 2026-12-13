@@ -88,3 +88,9 @@ lrb_mixed:      lb      a, off(35h)             ; 0235h or 0135h
                 rt
 
 lrb_leaf:       rt
+
+; DIV/DIVB: quotient, remainder, C = divisor 0 (P13 0x348E: DIV; JLT).
+; The test sets the operands and steps each instruction alone.
+                org 01A0h
+                divb                            ; A / r0 -> A, rest r1
+                div                             ; er0:A / er2 -> er0:A, rest er1

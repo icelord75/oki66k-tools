@@ -394,11 +394,13 @@ def data_semantics(mnem, rest, opsyms):
     elif base == "DIV":
         if width == 2:                       # DIV: (er0,A)<-(er0,A)/er2 ; er1<-MOD
             S += ["local _dd:4 = (zext(er0) << 0x10) | zext(A);",
-                  "local _dv:4 = zext(er2);",
+                  # C = divisor 0 (P13 0x348E: DIV; JLT). Set before the
+                  # division: Ghidra's emulator stops on a divide by 0
+                  "local _dv:4 = zext(er2); CF = (_dv == 0);",
                   "local _q:4 = _dd / _dv; local _rm:4 = _dd % _dv;",
                   "er0 = _q(2); A = _q(0); er1 = _rm(0);", "ZF = (_q == 0);"]
         else:                                # DIVB: A<-A/r0 ; r1<-A MOD r0
-            S += ["local _dv:2 = zext(r0);",
+            S += ["local _dv:2 = zext(r0); CF = (_dv == 0);",
                   "local _q:2 = A / _dv; local _rm:2 = A % _dv;",
                   "A = _q; r1 = _rm(0);", "ZF = (_q == 0);"]
     elif base == "EXTND":                    # A[15:8] <- sign(AL); DD<-1 (via ctxset)

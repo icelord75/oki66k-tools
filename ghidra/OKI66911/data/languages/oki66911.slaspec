@@ -703,8 +703,8 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :DECB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x17 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :DECB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x17 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :DECB_n_X2 W1 is L0=0xC1 ; W1 ; L2=0x17 { local ea0:2 = (W1 + X2); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
-:DIV is L0=0x90 ; L1=0x37 { local _dd:4 = (zext(er0) << 0x10) | zext(A); local _dv:4 = zext(er2); local _q:4 = _dd / _dv; local _rm:4 = _dd % _dv; er0 = _q(2); A = _q(0); er1 = _rm(0); ZF = (_q == 0); }
-:DIVB is L0=0xA2 ; L1=0x36 { local _dv:2 = zext(r0); local _q:2 = A / _dv; local _rm:2 = A % _dv; A = _q; r1 = _rm(0); ZF = (_q == 0); }
+:DIV is L0=0x90 ; L1=0x37 { local _dd:4 = (zext(er0) << 0x10) | zext(A); local _dv:4 = zext(er2); CF = (_dv == 0); local _q:4 = _dd / _dv; local _rm:4 = _dd % _dv; er0 = _q(2); A = _q(0); er1 = _rm(0); ZF = (_q == 0); }
+:DIVB is L0=0xA2 ; L1=0x36 { local _dv:2 = zext(r0); CF = (_dv == 0); local _q:2 = A / _dv; local _rm:2 = A % _dv; A = _q; r1 = _rm(0); ZF = (_q == 0); }
 :EXTND is L0=0xF8 [ DD=1; globalset(inst_next,DD); ] { A = sext(AL); }
 :INC_er0 is L0=0x44 ; L1=0x16 { local _r:2 = er0 + 1; HC = (er0 & 0xf) + 1 > 0xf; er0 = _r; ZF = (_r == 0); }
 :INC_er1 is L0=0x45 ; L1=0x16 { local _r:2 = er1 + 1; HC = (er1 & 0xf) + 1 > 0xf; er1 = _r; ZF = (_r == 0); }

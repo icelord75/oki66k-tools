@@ -10,6 +10,16 @@
 // so neither the switch analyzer nor the decompiler has to guess. It
 // checks the dispatcher bytes first and does nothing on another layout.
 //
+// Warm start (wake-up from standby with RAM kept): 0x08F0 redoes an
+// interrupted DTC write with CAL dtc_store; CAL dtc_freeze_frame before the
+// code sets USP (MOV USP,#300h at 0x093F). The pointer registers live in RAM
+// (set 0 at 0x80-0x87 after MOVB PSWL,#0 at 0x0826) and the RAM test at
+// 0x0891 restores every word, so USP is what the main code left there: 0x180
+// (0x0B7D, 0x10AA; 0x280 only inside backup_reset/dtc_clear). dtc_freeze_frame
+// reads (-0x1F)[USP] = 0x161. The code cannot show this, so the script gives
+// PropagateLRB a seed "08F0:USP=0180" (program option OKI66K / PropagateLRB
+// seeds) and a comment at 0x08F0, after checking the bytes there.
+//
 // Run: analyzeHeadless ... -preScript SeedVectors.java -preScript P13Fixups.java
 // Part of oki66k-tools.
 //@category OKI66K
@@ -31,7 +41,33 @@ public class P13Fixups extends GhidraScript {
     // LC A,6ACFh[ACC]; MOV DP,A; LCB A,6BCFh[X1]; CMPB A,#0; JNE +2; J [DP]
     private static final String SIG = "b506a9cf6a5290abcf6bc600ce029222";
 
+    private static final long WARM = 0x08F0;
+    private static final String WARM_SIG = "326d4532174b";   // CAL 456Dh; CAL 4B17h
+    private static final String WARM_SEED = "08F0:USP=0180";
+
     public void run() throws Exception {
+        warmStartSeed();
+        serialDispatcher();
+    }
+
+    private String hex(long at, int n) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (byte x : getBytes(toAddr(at), n)) b.append(String.format("%02x", x & 0xff));
+        return b.toString();
+    }
+
+    private void warmStartSeed() throws Exception {
+        if (!hex(WARM, 6).equals(WARM_SIG)) {
+            println("P13Fixups: warm start calls not found at 0x08F0, no USP seed");
+            return;
+        }
+        currentProgram.getOptions("OKI66K").setString("PropagateLRB seeds", WARM_SEED);
+        setPreComment(toAddr(WARM), "P13Fixups: USP = 0x180 assumed here (seed for PropagateLRB): "
+                + "warm start, USP is pr0_USP (0x86) kept in RAM from the main code");
+        println("P13Fixups: warm start: USP seed " + WARM_SEED);
+    }
+
+    private void serialDispatcher() throws Exception {
         StringBuilder sig = new StringBuilder();
         for (byte b : getBytes(toAddr(0x4BFD), 16)) sig.append(String.format("%02x", b & 0xff));
         if (!sig.toString().equals(SIG)) {

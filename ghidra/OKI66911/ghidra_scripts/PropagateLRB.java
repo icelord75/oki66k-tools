@@ -18,6 +18,20 @@
 // caller's value, returns a constant, or either of the two (then the value
 // stays known only when the caller's value is that constant).
 //
+// Two LRB values with the same off() page (LRB >> 5) count as one: the
+// module keeps r0..r7/er0..er3 as registers of their own, so in Ghidra the
+// low 5 bits of LRB matter only to code that reads LRB as a number (in P13
+// only the self-tests at 0x07CA-0x07EA and 0x0E71-0x0E7F, where LRB is
+// exact). Such a merge gives page << 5 (P13: 0x0738 is reached with LRB 0x20
+// and 0x21 and gets 0x20) and is bookmarked.
+//
+// Seeds: program option OKI66K / "PropagateLRB seeds" (written by a
+// ROM-specific script, e.g. P13Fixups) gives values that the code does not
+// show, as "ADDR:REG=VALUE" items in hex, separated by ';', e.g.
+// "08F0:USP=0180". The value is set on entry to that instruction, whatever
+// flows into it. Seeds act on the whole-program propagation, not inside
+// subroutine summaries.
+//
 // The values are written as register values (Set Register Values) on every
 // instruction where they are known; the decompiler takes them at the entry
 // of each function. The compiler spec lists LRB and USP as kept by calls.
@@ -26,6 +40,7 @@
 //   - a call site after which LRB or USP differ from before the call (the
 //     decompiler assumes calls keep them: check the C after such calls);
 //   - a subroutine called with different values (none set; listed);
+//   - an instruction where LRB values with the same page were merged;
 //   - a jump with no known targets (J [ACC] of an unknown table) inside a
 //     called subroutine: that path is not followed, and the subroutine is
 //     assumed to keep LRB/USP there, as for an unknown callee.
@@ -58,9 +73,11 @@ public class PropagateLRB extends GhidraScript {
     private static final String CATEGORY = "LRB/USP";
     private Register[] regs;
 
-    private static int meet(int a, int b) {
+    // k = 0 (LRB): constants with the same off() page meet as page << 5
+    private static int meet(int k, int a, int b) {
         if (a == TOP) return b;
         if (b == TOP || a == b) return a;
+        if (k == 0 && a >= 0 && b >= 0 && (a >> 5) == (b >> 5)) return a & ~0x1F;
         return VARIES;
     }
 
@@ -176,7 +193,7 @@ public class PropagateLRB extends GhidraScript {
 
     // union of two pair states
     private static int[] union(int[] a, int[] b) {
-        return new int[] { a[0] | b[0], meet(a[1], b[1]), a[2] | b[2], meet(a[3], b[3]) };
+        return new int[] { a[0] | b[0], meet(0, a[1], b[1]), a[2] | b[2], meet(1, a[3], b[3]) };
     }
 
     // state after a call to the targets, from the state s before it (pairs)
@@ -189,7 +206,7 @@ public class PropagateLRB extends GhidraScript {
             int[] a = new int[4];
             for (int k = 0; k < 2; k++) {
                 a[2 * k] = f[2 * k] & s[2 * k];
-                a[2 * k + 1] = meet(f[2 * k] == 1 ? s[2 * k + 1] : TOP, f[2 * k + 1]);
+                a[2 * k + 1] = meet(k, f[2 * k] == 1 ? s[2 * k + 1] : TOP, f[2 * k + 1]);
             }
             r = r == null ? a : union(r, a);
         }
@@ -308,12 +325,14 @@ public class PropagateLRB extends GhidraScript {
             if (i.getFallThrough() != null) reached.add(i.getFallThrough());
         }
         summarizeAll(callees);
+        Map<Address, int[]> seeds = readSeeds();
 
         Map<Address, int[]> state = new HashMap<>();
+        Set<Address> merged = new TreeSet<>();
         Deque<Address> work = new ArrayDeque<>();
         for (Instruction i : listing.getInstructions(true)) {
             if (!reached.contains(i.getAddress())) {
-                state.put(i.getAddress(), new int[] { VARIES, VARIES });
+                state.put(i.getAddress(), seeded(seeds, i.getAddress(), new int[] { VARIES, VARIES }));
                 work.add(i.getAddress());
             }
         }
@@ -335,7 +354,11 @@ public class PropagateLRB extends GhidraScript {
                 if (getInstructionAt(to.get(n)) == null) continue;
                 int[] old = state.get(to.get(n));
                 int[] nv = with.get(n).clone();
-                if (old != null) for (int k = 0; k < 2; k++) nv[k] = meet(old[k], nv[k]);
+                if (old != null) {
+                    if (old[0] >= 0 && nv[0] >= 0 && old[0] != nv[0]) merged.add(to.get(n));
+                    for (int k = 0; k < 2; k++) nv[k] = meet(k, old[k], nv[k]);
+                }
+                seeded(seeds, to.get(n), nv);
                 if (old == null || !Arrays.equals(old, nv)) {
                     state.put(to.get(n), nv);
                     work.add(to.get(n));
@@ -403,6 +426,7 @@ public class PropagateLRB extends GhidraScript {
             for (int k = 0; k < 2; k++) {
                 TreeSet<Integer> v = e.getValue().get(k);
                 v.remove(TOP);
+                if (k == 0 && v.size() > 1 && v.first() >= 0 && (v.first() >> 5) == (v.last() >> 5)) continue;
                 if (v.size() > 1) {
                     msg.append(" ").append(NAMES[k]);
                     for (int x : v) msg.append(" ").append(show(x));
@@ -412,6 +436,21 @@ public class PropagateLRB extends GhidraScript {
                 bm.setBookmark(e.getKey(), BookmarkType.ANALYSIS, CATEGORY, "called with different values:" + msg);
                 conflicts++;
             }
+        }
+        int pageMerges = 0;
+        for (Address m : merged) {
+            int[] st = state.get(m);
+            if (st == null || st[0] < 0) continue;
+            bm.setBookmark(m, BookmarkType.ANALYSIS, CATEGORY, String.format(
+                    "LRB merged by page: paths with LRB 0x%02X-0x%02X, set 0x%X", st[0], st[0] | 0x1F, st[0]));
+            pageMerges++;
+        }
+        int seedCount = 0;
+        for (Map.Entry<Address, int[]> e : seeds.entrySet()) {
+            StringBuilder msg = new StringBuilder("seed:");
+            for (int k = 0; k < 2; k++)
+                if (e.getValue()[k] != TOP) { msg.append(String.format(" %s = 0x%X", NAMES[k], e.getValue()[k])); seedCount++; }
+            bm.setBookmark(e.getKey(), BookmarkType.ANALYSIS, CATEGORY, msg.toString());
         }
         for (Address j : unresolved)
             bm.setBookmark(j, BookmarkType.ANALYSIS, CATEGORY,
@@ -440,8 +479,38 @@ public class PropagateLRB extends GhidraScript {
                 total, known[0], ranges[0], known[1], ranges[1]));
         println(String.format("PropagateLRB: %d called: LRB kept by %d, set to a constant by %d, other %d;"
                 + " %d call sites change LRB/USP, %d subroutines called with different values,"
-                + " %d jumps with no known targets%s",
-                callees.size(), ret[0], ret[1], ret[2], changing, conflicts, unresolved.size(), refs));
+                + " %d jumps with no known targets, %d LRB page merges, %d seeds%s",
+                callees.size(), ret[0], ret[1], ret[2], changing, conflicts, unresolved.size(),
+                pageMerges, seedCount, refs));
+    }
+
+    // seeds from the program option: address -> {LRB, USP} (TOP = not seeded)
+    static final String SEED_OPTIONS = "OKI66K", SEED_NAME = "PropagateLRB seeds";
+
+    private Map<Address, int[]> readSeeds() {
+        Map<Address, int[]> r = new TreeMap<>();
+        String text = currentProgram.getOptions(SEED_OPTIONS).getString(SEED_NAME, "");
+        for (String item : text.split(";")) {
+            item = item.trim();
+            if (item.isEmpty()) continue;
+            String[] f = item.split("[:=]");
+            int k = f.length == 3 ? Arrays.asList(NAMES).indexOf(f[1].trim().toUpperCase()) : -1;
+            try {
+                if (k < 0) throw new NumberFormatException();
+                Address a = toAddr(Long.parseLong(f[0].trim(), 16));
+                int v = Integer.parseInt(f[2].trim(), 16) & 0xFFFF;
+                r.computeIfAbsent(a, x -> new int[] { TOP, TOP })[k] = v;
+            } catch (NumberFormatException e) {
+                println("PropagateLRB: bad seed '" + item + "', ignored");
+            }
+        }
+        return r;
+    }
+
+    private static int[] seeded(Map<Address, int[]> seeds, Address a, int[] s) {
+        int[] v = seeds.get(a);
+        if (v != null) for (int k = 0; k < 2; k++) if (v[k] != TOP) s[k] = v[k];
+        return s;
     }
 
     private long countRefs() {

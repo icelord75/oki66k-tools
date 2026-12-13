@@ -68,7 +68,7 @@ def read_ghidra(path):
 def compare_regs(both, show):
     """LRB/USP: Ghidra (PropagateLRB) against dasm662, for information."""
     for k, name in ((0, "LRB*8"), (1, "USP")):
-        agree, differ, only_d, only_g = 0, [], 0, 0
+        agree, differ, only_d, only_g, page = 0, [], 0, 0, 0
         for a in both:
             if a not in regs or a not in gregs:
                 continue
@@ -81,10 +81,15 @@ def compare_regs(both, show):
                 only_g += 1
             elif dv == gv:
                 agree += 1
+            elif k == 0 and dv[:-2] == gv[:-2]:
+                # PropagateLRB merges LRB values with the same off() page
+                # (LRB >> 5) and writes page << 5; dasm662 keeps the first path
+                page += 1
             else:
                 differ.append(a)
-        print("%s: same %d, different %d, known only to dasm662 %d, only to Ghidra %d"
-              % (name, agree, len(differ), only_d, only_g))
+        print("%s: same %d, different %d, known only to dasm662 %d, only to Ghidra %d%s"
+              % (name, agree, len(differ), only_d, only_g,
+                 ", same off() page %d" % page if k == 0 else ""))
         for a in differ[:show]:
             print("  %04X  dasm662 %s | Ghidra %s" % (a, regs[a][k], gregs[a][k]))
 

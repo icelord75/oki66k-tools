@@ -169,10 +169,48 @@ public class SmokeTest extends GhidraScript {
             st = emu.step(monitor);
             check(emu.readRegister("PSWH").testBit(7),
                   "DIV by 0 sets C, JLT taken (emulator: step " + st + ", " + emu.getLastError() + ")");
+
+            accPswByAddress(emu);
         } finally {
             emu.dispose();
         }
         println(failures == 0 ? "SMOKE OK" : "SMOKE FAILED: " + failures + " check(s)");
+    }
+
+    // run one instruction at pc with DD = dd, A = a and PSW = psw
+    private boolean stepAt(EmulatorHelper emu, long pc, int dd, int a, int psw) throws Exception {
+        emu.writeRegister("PC", pc);
+        emu.setContextRegister(currentProgram.getRegister("DD"), BigInteger.valueOf(dd));
+        emu.writeRegister("A", a);
+        emu.writeRegister("PSW", psw);
+        return emu.step(monitor);
+    }
+
+    private String hex(EmulatorHelper emu, String reg) {
+        return emu.readRegister(reg).toString(16);
+    }
+
+    // SFR 04-07 are PSW and ACC: an access through the data address must use
+    // the registers (P13 05F7: STB A,ACCH before MUL), not a DATA cell
+    private void accPswByAddress(EmulatorHelper emu) throws Exception {
+        check(stepAt(emu, 0x1B0, 1, 0x00FF, 0) && emu.readRegister("A").intValue() == 0x0100,
+              "INC ACC increments A: " + hex(emu, "A"));
+        check(stepAt(emu, 0x1B3, 1, 0x1234, 0) && emu.readRegister("AL").intValue() == 0x12,
+              "LB A,ACCH loads AH into AL: " + hex(emu, "A"));
+        check(stepAt(emu, 0x1B5, 0, 0x0056, 0) && emu.readRegister("A").intValue() == 0x5656,
+              "STB A,ACCH writes AH: " + hex(emu, "A"));
+        check(stepAt(emu, 0x1B7, 0, 0x8000, 0) && emu.readRegister("PSWH").testBit(7),
+              "MB C,ACCH.7 reads A.15: PSWH " + hex(emu, "PSWH"));
+        check(stepAt(emu, 0x1BA, 0, 0x0000, 0x005A) && emu.readRegister("AL").intValue() == 0x5A,
+              "LB A,PSW loads PSWL: " + hex(emu, "A"));
+        check(stepAt(emu, 0x1BC, 0, 0x0000, 0) && emu.readRegister("PSWH").testBit(6)
+                && emu.readRegister("A").intValue() == 0,
+              "L A,ACC keeps A and sets Z for A = 0: PSWH " + hex(emu, "PSWH"));
+        check(stepAt(emu, 0x1BE, 1, 0x8001, 0) && emu.readRegister("A").intValue() == 0x0002
+                && emu.readRegister("PSWH").testBit(7),
+              "SLL ACC shifts A, C <- A.15: A " + hex(emu, "A") + " PSWH " + hex(emu, "PSWH"));
+        check(stepAt(emu, 0x1C1, 0, 0x0002, 0) && emu.readRegister("AL").intValue() == 0x33,
+              "LCB A,01F0h[ACC] indexes by A: " + hex(emu, "A"));
     }
 
     // LRB or USP register value at a (hex), "-" if none

@@ -20,6 +20,13 @@
 // PropagateLRB a seed "08F0:USP=0180" (program option OKI66K / PropagateLRB
 // seeds) and a comment at 0x08F0, after checking the bytes there.
 //
+// DTC handler dispatcher (P13.sym: dtc_store, 0x456D): code r6 - 1 indexes
+// tbl_fault_jumps (0x6CAF, 32 code addresses, then 0xFFFF fill) through
+// LC A,[ACC]; J [ACC] at 0x4591. With ACC read as the accumulator, Ghidra's
+// switch recovery follows the table past its end into the fill (RAM:FFFF), and
+// dtc_store then has no known LRB effect for PropagateLRB. The script gives
+// J [ACC] the 32 real targets (cases inside dtc_store) and types the table.
+//
 // Run: analyzeHeadless ... -preScript SeedVectors.java -preScript P13Fixups.java
 // Part of oki66k-tools.
 //@category OKI66K
@@ -41,6 +48,11 @@ public class P13Fixups extends GhidraScript {
     // LC A,6ACFh[ACC]; MOV DP,A; LCB A,6BCFh[X1]; CMPB A,#0; JNE +2; J [DP]
     private static final String SIG = "b506a9cf6a5290abcf6bc600ce029222";
 
+    // CLR A; LB A,r2; L A,ACC; SLL A; ADD A,#6CAFh; LC A,[ACC]; CLR er0; J [ACC]
+    private static final long FAULT = 0x4584, FAULT_FN = 0x456D, FAULT_JUMP = 0x4591;
+    private static final String FAULT_SIG = "f97ae5065386af6cb506a84415b50622";
+    private static final int FAULT_MAX = 64;
+
     private static final long WARM = 0x08F0;
     private static final String WARM_SIG = "326d4532174b";   // CAL 456Dh; CAL 4B17h
     private static final String WARM_SEED = "08F0:USP=0180";
@@ -48,6 +60,7 @@ public class P13Fixups extends GhidraScript {
     public void run() throws Exception {
         warmStartSeed();
         serialDispatcher();
+        faultDispatcher();
     }
 
     private String hex(long at, int n) throws Exception {
@@ -106,5 +119,40 @@ public class P13Fixups extends GhidraScript {
         if (f != null) new JumpTable(jump, new ArrayList<>(code), true, 0).writeOverride(f);
         println(String.format("P13Fixups: serial dispatcher: %d subroutines, %d other targets dropped%s",
                 code.size(), dropped, f == null ? ", no function for the switch override" : ""));
+    }
+
+    private void faultDispatcher() throws Exception {
+        if (!hex(FAULT, 16).equals(FAULT_SIG)) {
+            println("P13Fixups: DTC handler dispatcher not found at 0x4584, nothing done");
+            return;
+        }
+        long table = (getByte(toAddr(FAULT + 6)) & 0xff) | ((getByte(toAddr(FAULT + 7)) & 0xff) << 8);
+        List<Address> code = new ArrayList<>();
+        int n = 0;
+        for (; n < FAULT_MAX; n++) {
+            long p = (getByte(toAddr(table + 2 * n)) & 0xff) | ((getByte(toAddr(table + 2 * n + 1)) & 0xff) << 8);
+            if (p == 0xFFFF) break;
+            Address a = toAddr(p);
+            if (!code.contains(a)) code.add(a);
+        }
+        Address jump = toAddr(FAULT_JUMP);
+        if (getInstructionAt(jump) == null) disassemble(toAddr(FAULT_FN));
+        int dropped = 0;
+        for (Reference r : getReferencesFrom(jump)) {
+            if (!code.contains(r.getToAddress())) { removeReference(r); dropped++; }
+        }
+        clearListing(toAddr(table), toAddr(table + 2 * n - 1));
+        createData(toAddr(table), new ArrayDataType(WordDataType.dataType, n, 2));
+        if (getSymbolAt(toAddr(table)) == null) createLabel(toAddr(table), "tbl_fault_jumps", true, SourceType.ANALYSIS);
+        for (Address a : code) {
+            disassemble(a);
+            currentProgram.getReferenceManager().addMemoryReference(jump, a,
+                    RefType.COMPUTED_JUMP, SourceType.USER_DEFINED, 0);
+        }
+        Function f = getFunctionContaining(jump);
+        if (f == null) f = createFunction(toAddr(FAULT_FN), null);
+        if (f != null) new JumpTable(jump, new ArrayList<>(code), true, 0).writeOverride(f);
+        println(String.format("P13Fixups: DTC handler dispatcher: %d table entries, %d targets, %d other targets dropped%s",
+                n, code.size(), dropped, f == null ? ", no function for the switch override" : ""));
     }
 }

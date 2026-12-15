@@ -4,8 +4,8 @@
  * differs. There is no public M66911 datasheet: this map is reconstructed
  * from P13 firmware (P13.sym, P13_maps.md). Rules:
  *   0x00-0x2F  core and ports - same as 66207
- *   0x30-0x43  timers 0-3     - kept from 66207 (TMR3 drives the VTEC
- *                               solenoid duty in P13)
+ *   0x30-0x43  timers 0-3     - kept from 66207 (TMR3 = 0xA000 - EGR duty
+ *                               in P13, see P13.sym 3B22)
  *   m_*        confirmed M66911 registers; the high byte of a word gets "H"
  *   ADCRnH     high bytes read by P13 as A/D channels - kept from 66207
  *   sfr_XX     66207 SFR address whose M66911 function is unknown

@@ -60,6 +60,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADC_A_LRB is DD=1 & L0=0xA4 ; L1=0x92 { local _ci:2 = zext(CF); local _t:2 = A + LRB; local _r:2 = _t + _ci; CF = carry(A, LRB) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_A_off L1 is DD=1 & L0=0x97 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:2 = zext(CF); local _t:2 = A + *[DATA]:2 ea0; local _r:2 = _t + _ci; CF = carry(A, *[DATA]:2 ea0) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0x92 { local ea0:2 = zext(L1:2); local _ci:2 = zext(CF); local _t:2 = A + *[DATA]:2 ea0; local _r:2 = _t + _ci; CF = carry(A, *[DATA]:2 ea0) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
+:ADC_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0x92 { local _ci:2 = zext(CF); local _t:2 = A + SSP; local _r:2 = _t + _ci; CF = carry(A, SSP) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
+:ADC_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0x92 { local _ci:2 = zext(CF); local _t:2 = A + LRB; local _r:2 = _t + _ci; CF = carry(A, LRB) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
+:ADC_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0x92 { local _ci:2 = zext(CF); local _t:2 = A + PSW; local _r:2 = _t + _ci; CF = carry(A, PSW) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
+:ADC_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0x92 { local _ci:2 = zext(CF); local _t:2 = A + A; local _r:2 = _t + _ci; CF = carry(A, A) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_A_DP is DD=1 & L0=0xB2 ; L1=0x92 { local ea0:2 = DP; local _ci:2 = zext(CF); local _t:2 = A + *[DATA]:2 ea0; local _r:2 = _t + _ci; CF = carry(A, *[DATA]:2 ea0) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0x92 { local ea0:2 = (USP + sext(S1:2)); local _ci:2 = zext(CF); local _t:2 = A + *[DATA]:2 ea0; local _r:2 = _t + _ci; CF = carry(A, *[DATA]:2 ea0) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0x92 { local ea0:2 = (W1 + X1); local _ci:2 = zext(CF); local _t:2 = A + *[DATA]:2 ea0; local _r:2 = _t + _ci; CF = carry(A, *[DATA]:2 ea0) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
@@ -76,6 +80,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADC_LRB_A is L0=0xA4 ; L1=0x91 { local _ci:2 = zext(CF); local _t:2 = LRB + A; local _r:2 = _t + _ci; CF = carry(LRB, A) | carry(_t, _ci); LRB = _r; ZF = (_r == 0); }
 :ADC_off_A L1 is L0=0xB4 ; L1 ; L2=0x91 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + A; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, A) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_zp_A L1 is L0=0xB5 ; L1 ; L2=0x91 { local ea0:2 = zext(L1:2); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + A; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, A) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:ADC_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0x91 { local _ci:2 = zext(CF); local _t:2 = SSP + A; local _r:2 = _t + _ci; CF = carry(SSP, A) | carry(_t, _ci); SSP = _r; ZF = (_r == 0); }
+:ADC_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0x91 { local _ci:2 = zext(CF); local _t:2 = LRB + A; local _r:2 = _t + _ci; CF = carry(LRB, A) | carry(_t, _ci); LRB = _r; ZF = (_r == 0); }
+:ADC_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0x91 { local _ci:2 = zext(CF); local _t:2 = PSW + A; local _r:2 = _t + _ci; CF = carry(PSW, A) | carry(_t, _ci); PSW = _r; ZF = (_r == 0); }
+:ADC_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0x91 { local _ci:2 = zext(CF); local _t:2 = A + A; local _r:2 = _t + _ci; CF = carry(A, A) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_DP_A is L0=0xB2 ; L1=0x91 { local ea0:2 = DP; local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + A; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, A) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0x91 { local ea0:2 = (USP + sext(S1:2)); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + A; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, A) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0x91 { local ea0:2 = (W1 + X1); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + A; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, A) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -108,6 +116,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADC_LRB_imm W2 is L0=0xA4 ; L1=0x90 ; W2 { local _ci:2 = zext(CF); local _t:2 = LRB + W2; local _r:2 = _t + _ci; CF = carry(LRB, W2) | carry(_t, _ci); LRB = _r; ZF = (_r == 0); }
 :ADC_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0x90 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + W3; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, W3) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0x90 ; W3 { local ea0:2 = zext(L1:2); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + W3; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, W3) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:ADC_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0x90 ; W3 { local _ci:2 = zext(CF); local _t:2 = SSP + W3; local _r:2 = _t + _ci; CF = carry(SSP, W3) | carry(_t, _ci); SSP = _r; ZF = (_r == 0); }
+:ADC_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0x90 ; W3 { local _ci:2 = zext(CF); local _t:2 = LRB + W3; local _r:2 = _t + _ci; CF = carry(LRB, W3) | carry(_t, _ci); LRB = _r; ZF = (_r == 0); }
+:ADC_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0x90 ; W3 { local _ci:2 = zext(CF); local _t:2 = PSW + W3; local _r:2 = _t + _ci; CF = carry(PSW, W3) | carry(_t, _ci); PSW = _r; ZF = (_r == 0); }
+:ADC_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0x90 ; W3 { local _ci:2 = zext(CF); local _t:2 = A + W3; local _r:2 = _t + _ci; CF = carry(A, W3) | carry(_t, _ci); A = _r; ZF = (_r == 0); }
 :ADC_DP_imm W2 is L0=0xB2 ; L1=0x90 ; W2 { local ea0:2 = DP; local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + W2; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, W2) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0x90 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + W3; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, W3) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADC_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0x90 ; W3 { local ea0:2 = (W1 + X1); local _ci:2 = zext(CF); local _t:2 = *[DATA]:2 ea0 + W3; local _r:2 = _t + _ci; CF = carry(*[DATA]:2 ea0, W3) | carry(_t, _ci); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -125,6 +137,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADCB_A_PSWL is DD=0 & L0=0xA3 ; L1=0x92 { local _ci:1 = CF; local _t:1 = AL + PSWL; local _r:1 = _t + _ci; CF = carry(AL, PSWL) | carry(_t, _ci); HC = ((AL & 0xf) + (PSWL & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADCB_A_off L1 is DD=0 & L0=0x97 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:1 = CF; local _t:1 = AL + *[DATA]:1 ea0; local _r:1 = _t + _ci; CF = carry(AL, *[DATA]:1 ea0) | carry(_t, _ci); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADCB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0x92 { local ea0:2 = zext(L1:2); local _ci:1 = CF; local _t:1 = AL + *[DATA]:1 ea0; local _r:1 = _t + _ci; CF = carry(AL, *[DATA]:1 ea0) | carry(_t, _ci); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0x92 { local _ci:1 = CF; local _t:1 = AL + PSWL; local _r:1 = _t + _ci; CF = carry(AL, PSWL) | carry(_t, _ci); HC = ((AL & 0xf) + (PSWL & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0x92 { local _ci:1 = CF; local _t:1 = AL + PSWH; local _r:1 = _t + _ci; CF = carry(AL, PSWH) | carry(_t, _ci); HC = ((AL & 0xf) + (PSWH & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0x92 { local _ci:1 = CF; local _t:1 = AL + AL; local _r:1 = _t + _ci; CF = carry(AL, AL) | carry(_t, _ci); HC = ((AL & 0xf) + (AL & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0x92 { local _ci:1 = CF; local _t:1 = AL + AH; local _r:1 = _t + _ci; CF = carry(AL, AH) | carry(_t, _ci); HC = ((AL & 0xf) + (AH & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADCB_A_DP is DD=0 & L0=0xC2 ; L1=0x92 { local ea0:2 = DP; local _ci:1 = CF; local _t:1 = AL + *[DATA]:1 ea0; local _r:1 = _t + _ci; CF = carry(AL, *[DATA]:1 ea0) | carry(_t, _ci); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADCB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0x92 { local ea0:2 = (USP + sext(S1:2)); local _ci:1 = CF; local _t:1 = AL + *[DATA]:1 ea0; local _r:1 = _t + _ci; CF = carry(AL, *[DATA]:1 ea0) | carry(_t, _ci); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADCB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0x92 { local ea0:2 = (W1 + X1); local _ci:1 = CF; local _t:1 = AL + *[DATA]:1 ea0; local _r:1 = _t + _ci; CF = carry(AL, *[DATA]:1 ea0) | carry(_t, _ci); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
@@ -141,6 +157,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADCB_PSWL_A is L0=0xA3 ; L1=0x91 { local _ci:1 = CF; local _t:1 = PSWL + AL; local _r:1 = _t + _ci; CF = carry(PSWL, AL) | carry(_t, _ci); HC = ((PSWL & 0xf) + (AL & 0xf) + CF) > 0xf; PSWL = _r; ZF = (_r == 0); }
 :ADCB_off_A L1 is L0=0xC4 ; L1 ; L2=0x91 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + AL; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, AL) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_zp_A L1 is L0=0xC5 ; L1 ; L2=0x91 { local ea0:2 = zext(L1:2); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + AL; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, AL) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ADCB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0x91 { local _ci:1 = CF; local _t:1 = PSWL + AL; local _r:1 = _t + _ci; CF = carry(PSWL, AL) | carry(_t, _ci); HC = ((PSWL & 0xf) + (AL & 0xf) + CF) > 0xf; PSWL = _r; ZF = (_r == 0); }
+:ADCB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0x91 { local _ci:1 = CF; local _t:1 = PSWH + AL; local _r:1 = _t + _ci; CF = carry(PSWH, AL) | carry(_t, _ci); HC = ((PSWH & 0xf) + (AL & 0xf) + CF) > 0xf; PSWH = _r; ZF = (_r == 0); }
+:ADCB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0x91 { local _ci:1 = CF; local _t:1 = AL + AL; local _r:1 = _t + _ci; CF = carry(AL, AL) | carry(_t, _ci); HC = ((AL & 0xf) + (AL & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0x91 { local _ci:1 = CF; local _t:1 = AH + AL; local _r:1 = _t + _ci; CF = carry(AH, AL) | carry(_t, _ci); HC = ((AH & 0xf) + (AL & 0xf) + CF) > 0xf; AH = _r; ZF = (_r == 0); }
 :ADCB_DP_A is L0=0xC2 ; L1=0x91 { local ea0:2 = DP; local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + AL; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, AL) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0x91 { local ea0:2 = (USP + sext(S1:2)); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + AL; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, AL) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0x91 { local ea0:2 = (W1 + X1); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + AL; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, AL) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -173,6 +193,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADCB_PSWL_imm L2 is L0=0xA3 ; L1=0x90 ; L2 { local _ci:1 = CF; local _t:1 = PSWL + L2; local _r:1 = _t + _ci; CF = carry(PSWL, L2) | carry(_t, _ci); HC = ((PSWL & 0xf) + (L2 & 0xf) + CF) > 0xf; PSWL = _r; ZF = (_r == 0); }
 :ADCB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0x90 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + L3; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, L3) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0x90 ; L3 { local ea0:2 = zext(L1:2); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + L3; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, L3) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ADCB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0x90 ; L3 { local _ci:1 = CF; local _t:1 = PSWL + L3; local _r:1 = _t + _ci; CF = carry(PSWL, L3) | carry(_t, _ci); HC = ((PSWL & 0xf) + (L3 & 0xf) + CF) > 0xf; PSWL = _r; ZF = (_r == 0); }
+:ADCB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0x90 ; L3 { local _ci:1 = CF; local _t:1 = PSWH + L3; local _r:1 = _t + _ci; CF = carry(PSWH, L3) | carry(_t, _ci); HC = ((PSWH & 0xf) + (L3 & 0xf) + CF) > 0xf; PSWH = _r; ZF = (_r == 0); }
+:ADCB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0x90 ; L3 { local _ci:1 = CF; local _t:1 = AL + L3; local _r:1 = _t + _ci; CF = carry(AL, L3) | carry(_t, _ci); HC = ((AL & 0xf) + (L3 & 0xf) + CF) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADCB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0x90 ; L3 { local _ci:1 = CF; local _t:1 = AH + L3; local _r:1 = _t + _ci; CF = carry(AH, L3) | carry(_t, _ci); HC = ((AH & 0xf) + (L3 & 0xf) + CF) > 0xf; AH = _r; ZF = (_r == 0); }
 :ADCB_DP_imm L2 is L0=0xC2 ; L1=0x90 ; L2 { local ea0:2 = DP; local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + L2; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, L2) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (L2 & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0x90 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + L3; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, L3) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADCB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0x90 ; L3 { local ea0:2 = (W1 + X1); local _ci:1 = CF; local _t:1 = *[DATA]:1 ea0 + L3; local _r:1 = _t + _ci; CF = carry(*[DATA]:1 ea0, L3) | carry(_t, _ci); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf) + CF) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -190,6 +214,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADD_A_LRB is DD=1 & L0=0xA4 ; L1=0x82 { local _r:2 = A + LRB; CF = carry(A, LRB); A = _r; ZF = (_r == 0); }
 :ADD_A_off L1 is DD=1 & L0=0x87 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = A + *[DATA]:2 ea0; CF = carry(A, *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :ADD_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0x82 { local ea0:2 = zext(L1:2); local _r:2 = A + *[DATA]:2 ea0; CF = carry(A, *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
+:ADD_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0x82 { local _r:2 = A + SSP; CF = carry(A, SSP); A = _r; ZF = (_r == 0); }
+:ADD_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0x82 { local _r:2 = A + LRB; CF = carry(A, LRB); A = _r; ZF = (_r == 0); }
+:ADD_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0x82 { local _r:2 = A + PSW; CF = carry(A, PSW); A = _r; ZF = (_r == 0); }
+:ADD_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0x82 { local _r:2 = A + A; CF = carry(A, A); A = _r; ZF = (_r == 0); }
 :ADD_A_DP is DD=1 & L0=0xB2 ; L1=0x82 { local ea0:2 = DP; local _r:2 = A + *[DATA]:2 ea0; CF = carry(A, *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :ADD_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0x82 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = A + *[DATA]:2 ea0; CF = carry(A, *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :ADD_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0x82 { local ea0:2 = (W1 + X1); local _r:2 = A + *[DATA]:2 ea0; CF = carry(A, *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
@@ -206,6 +234,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADD_LRB_A is L0=0xA4 ; L1=0x81 { local _r:2 = LRB + A; CF = carry(LRB, A); LRB = _r; ZF = (_r == 0); }
 :ADD_off_A L1 is L0=0xB4 ; L1 ; L2=0x81 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 + A; CF = carry(*[DATA]:2 ea0, A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_zp_A L1 is L0=0xB5 ; L1 ; L2=0x81 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 + A; CF = carry(*[DATA]:2 ea0, A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:ADD_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0x81 { local _r:2 = SSP + A; CF = carry(SSP, A); SSP = _r; ZF = (_r == 0); }
+:ADD_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0x81 { local _r:2 = LRB + A; CF = carry(LRB, A); LRB = _r; ZF = (_r == 0); }
+:ADD_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0x81 { local _r:2 = PSW + A; CF = carry(PSW, A); PSW = _r; ZF = (_r == 0); }
+:ADD_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0x81 { local _r:2 = A + A; CF = carry(A, A); A = _r; ZF = (_r == 0); }
 :ADD_DP_A is L0=0xB2 ; L1=0x81 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 + A; CF = carry(*[DATA]:2 ea0, A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0x81 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 + A; CF = carry(*[DATA]:2 ea0, A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0x81 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 + A; CF = carry(*[DATA]:2 ea0, A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -238,6 +270,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADD_LRB_imm W2 is L0=0xA4 ; L1=0x80 ; W2 { local _r:2 = LRB + W2; CF = carry(LRB, W2); LRB = _r; ZF = (_r == 0); }
 :ADD_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0x80 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 + W3; CF = carry(*[DATA]:2 ea0, W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0x80 ; W3 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 + W3; CF = carry(*[DATA]:2 ea0, W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:ADD_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0x80 ; W3 { local _r:2 = SSP + W3; CF = carry(SSP, W3); SSP = _r; ZF = (_r == 0); }
+:ADD_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0x80 ; W3 { local _r:2 = LRB + W3; CF = carry(LRB, W3); LRB = _r; ZF = (_r == 0); }
+:ADD_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0x80 ; W3 { local _r:2 = PSW + W3; CF = carry(PSW, W3); PSW = _r; ZF = (_r == 0); }
+:ADD_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0x80 ; W3 { local _r:2 = A + W3; CF = carry(A, W3); A = _r; ZF = (_r == 0); }
 :ADD_DP_imm W2 is L0=0xB2 ; L1=0x80 ; W2 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 + W2; CF = carry(*[DATA]:2 ea0, W2); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0x80 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 + W3; CF = carry(*[DATA]:2 ea0, W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :ADD_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0x80 ; W3 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 + W3; CF = carry(*[DATA]:2 ea0, W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -255,6 +291,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADDB_A_PSWL is DD=0 & L0=0xA3 ; L1=0x82 { local _r:1 = AL + PSWL; CF = carry(AL, PSWL); HC = ((AL & 0xf) + (PSWL & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADDB_A_off L1 is DD=0 & L0=0x87 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = AL + *[DATA]:1 ea0; CF = carry(AL, *[DATA]:1 ea0); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADDB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0x82 { local ea0:2 = zext(L1:2); local _r:1 = AL + *[DATA]:1 ea0; CF = carry(AL, *[DATA]:1 ea0); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0x82 { local _r:1 = AL + PSWL; CF = carry(AL, PSWL); HC = ((AL & 0xf) + (PSWL & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0x82 { local _r:1 = AL + PSWH; CF = carry(AL, PSWH); HC = ((AL & 0xf) + (PSWH & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0x82 { local _r:1 = AL + AL; CF = carry(AL, AL); HC = ((AL & 0xf) + (AL & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0x82 { local _r:1 = AL + AH; CF = carry(AL, AH); HC = ((AL & 0xf) + (AH & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADDB_A_DP is DD=0 & L0=0xC2 ; L1=0x82 { local ea0:2 = DP; local _r:1 = AL + *[DATA]:1 ea0; CF = carry(AL, *[DATA]:1 ea0); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADDB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0x82 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = AL + *[DATA]:1 ea0; CF = carry(AL, *[DATA]:1 ea0); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
 :ADDB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0x82 { local ea0:2 = (W1 + X1); local _r:1 = AL + *[DATA]:1 ea0; CF = carry(AL, *[DATA]:1 ea0); HC = ((AL & 0xf) + (*[DATA]:1 ea0 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
@@ -271,6 +311,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADDB_PSWL_A is L0=0xA3 ; L1=0x81 { local _r:1 = PSWL + AL; CF = carry(PSWL, AL); HC = ((PSWL & 0xf) + (AL & 0xf)) > 0xf; PSWL = _r; ZF = (_r == 0); }
 :ADDB_off_A L1 is L0=0xC4 ; L1 ; L2=0x81 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 + AL; CF = carry(*[DATA]:1 ea0, AL); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_zp_A L1 is L0=0xC5 ; L1 ; L2=0x81 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 + AL; CF = carry(*[DATA]:1 ea0, AL); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ADDB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0x81 { local _r:1 = PSWL + AL; CF = carry(PSWL, AL); HC = ((PSWL & 0xf) + (AL & 0xf)) > 0xf; PSWL = _r; ZF = (_r == 0); }
+:ADDB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0x81 { local _r:1 = PSWH + AL; CF = carry(PSWH, AL); HC = ((PSWH & 0xf) + (AL & 0xf)) > 0xf; PSWH = _r; ZF = (_r == 0); }
+:ADDB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0x81 { local _r:1 = AL + AL; CF = carry(AL, AL); HC = ((AL & 0xf) + (AL & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0x81 { local _r:1 = AH + AL; CF = carry(AH, AL); HC = ((AH & 0xf) + (AL & 0xf)) > 0xf; AH = _r; ZF = (_r == 0); }
 :ADDB_DP_A is L0=0xC2 ; L1=0x81 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 + AL; CF = carry(*[DATA]:1 ea0, AL); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0x81 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 + AL; CF = carry(*[DATA]:1 ea0, AL); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0x81 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 + AL; CF = carry(*[DATA]:1 ea0, AL); HC = ((*[DATA]:1 ea0 & 0xf) + (AL & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -303,6 +347,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ADDB_PSWL_imm L2 is L0=0xA3 ; L1=0x80 ; L2 { local _r:1 = PSWL + L2; CF = carry(PSWL, L2); HC = ((PSWL & 0xf) + (L2 & 0xf)) > 0xf; PSWL = _r; ZF = (_r == 0); }
 :ADDB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0x80 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 + L3; CF = carry(*[DATA]:1 ea0, L3); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0x80 ; L3 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 + L3; CF = carry(*[DATA]:1 ea0, L3); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ADDB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0x80 ; L3 { local _r:1 = PSWL + L3; CF = carry(PSWL, L3); HC = ((PSWL & 0xf) + (L3 & 0xf)) > 0xf; PSWL = _r; ZF = (_r == 0); }
+:ADDB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0x80 ; L3 { local _r:1 = PSWH + L3; CF = carry(PSWH, L3); HC = ((PSWH & 0xf) + (L3 & 0xf)) > 0xf; PSWH = _r; ZF = (_r == 0); }
+:ADDB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0x80 ; L3 { local _r:1 = AL + L3; CF = carry(AL, L3); HC = ((AL & 0xf) + (L3 & 0xf)) > 0xf; AL = _r; ZF = (_r == 0); }
+:ADDB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0x80 ; L3 { local _r:1 = AH + L3; CF = carry(AH, L3); HC = ((AH & 0xf) + (L3 & 0xf)) > 0xf; AH = _r; ZF = (_r == 0); }
 :ADDB_DP_imm L2 is L0=0xC2 ; L1=0x80 ; L2 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 + L2; CF = carry(*[DATA]:1 ea0, L2); HC = ((*[DATA]:1 ea0 & 0xf) + (L2 & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0x80 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 + L3; CF = carry(*[DATA]:1 ea0, L3); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ADDB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0x80 ; L3 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 + L3; CF = carry(*[DATA]:1 ea0, L3); HC = ((*[DATA]:1 ea0 & 0xf) + (L3 & 0xf)) > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -319,6 +367,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :AND_LRB_A is L0=0xA4 ; L1=0xD1 { local _r:2 = LRB & A; LRB = _r; ZF = (_r == 0); }
 :AND_off_A L1 is L0=0xB4 ; L1 ; L2=0xD1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 & A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_zp_A L1 is L0=0xB5 ; L1 ; L2=0xD1 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 & A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:AND_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xD1 { local _r:2 = SSP & A; SSP = _r; ZF = (_r == 0); }
+:AND_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xD1 { local _r:2 = LRB & A; LRB = _r; ZF = (_r == 0); }
+:AND_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xD1 { local _r:2 = PSW & A; PSW = _r; }
+:AND_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xD1 { local _r:2 = A & A; A = _r; ZF = (_r == 0); }
 :AND_DP_A is L0=0xB2 ; L1=0xD1 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 & A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xD1 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 & A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xD1 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 & A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -336,6 +388,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :AND_A_LRB is DD=1 & L0=0xA4 ; L1=0xD2 { local _r:2 = A & LRB; A = _r; ZF = (_r == 0); }
 :AND_A_off L1 is DD=1 & L0=0xD7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = A & *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :AND_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xD2 { local ea0:2 = zext(L1:2); local _r:2 = A & *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
+:AND_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xD2 { local _r:2 = A & SSP; A = _r; ZF = (_r == 0); }
+:AND_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xD2 { local _r:2 = A & LRB; A = _r; ZF = (_r == 0); }
+:AND_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xD2 { local _r:2 = A & PSW; A = _r; ZF = (_r == 0); }
+:AND_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xD2 { local _r:2 = A & A; A = _r; ZF = (_r == 0); }
 :AND_A_DP is DD=1 & L0=0xB2 ; L1=0xD2 { local ea0:2 = DP; local _r:2 = A & *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :AND_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xD2 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = A & *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :AND_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xD2 { local ea0:2 = (W1 + X1); local _r:2 = A & *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
@@ -368,6 +424,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :AND_LRB_imm W2 is L0=0xA4 ; L1=0xD0 ; W2 { local _r:2 = LRB & W2; LRB = _r; ZF = (_r == 0); }
 :AND_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xD0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 & W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xD0 ; W3 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 & W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:AND_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xD0 ; W3 { local _r:2 = SSP & W3; SSP = _r; ZF = (_r == 0); }
+:AND_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xD0 ; W3 { local _r:2 = LRB & W3; LRB = _r; ZF = (_r == 0); }
+:AND_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xD0 ; W3 { local _r:2 = PSW & W3; PSW = _r; }
+:AND_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xD0 ; W3 { local _r:2 = A & W3; A = _r; ZF = (_r == 0); }
 :AND_DP_imm W2 is L0=0xB2 ; L1=0xD0 ; W2 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 & W2; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xD0 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 & W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :AND_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xD0 ; W3 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 & W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -385,6 +445,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ANDB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xD2 { local _r:1 = AL & PSWL; AL = _r; ZF = (_r == 0); }
 :ANDB_A_off L1 is DD=0 & L0=0xD7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = AL & *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ANDB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xD2 { local ea0:2 = zext(L1:2); local _r:1 = AL & *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
+:ANDB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xD2 { local _r:1 = AL & PSWL; AL = _r; ZF = (_r == 0); }
+:ANDB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xD2 { local _r:1 = AL & PSWH; AL = _r; ZF = (_r == 0); }
+:ANDB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xD2 { local _r:1 = AL & AL; AL = _r; ZF = (_r == 0); }
+:ANDB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xD2 { local _r:1 = AL & AH; AL = _r; ZF = (_r == 0); }
 :ANDB_A_DP is DD=0 & L0=0xC2 ; L1=0xD2 { local ea0:2 = DP; local _r:1 = AL & *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ANDB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xD2 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = AL & *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ANDB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xD2 { local ea0:2 = (W1 + X1); local _r:1 = AL & *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
@@ -401,6 +465,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ANDB_PSWL_A is L0=0xA3 ; L1=0xD1 { local _r:1 = PSWL & AL; PSWL = _r; ZF = (_r == 0); }
 :ANDB_off_A L1 is L0=0xC4 ; L1 ; L2=0xD1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 & AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xD1 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 & AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ANDB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xD1 { local _r:1 = PSWL & AL; PSWL = _r; ZF = (_r == 0); }
+:ANDB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xD1 { local _r:1 = PSWH & AL; PSWH = _r; }
+:ANDB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xD1 { local _r:1 = AL & AL; AL = _r; ZF = (_r == 0); }
+:ANDB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xD1 { local _r:1 = AH & AL; AH = _r; ZF = (_r == 0); }
 :ANDB_DP_A is L0=0xC2 ; L1=0xD1 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 & AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xD1 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 & AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xD1 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 & AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -433,6 +501,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ANDB_PSWL_imm L2 is L0=0xA3 ; L1=0xD0 ; L2 { local _r:1 = PSWL & L2; PSWL = _r; ZF = (_r == 0); }
 :ANDB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xD0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 & L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xD0 ; L3 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 & L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ANDB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xD0 ; L3 { local _r:1 = PSWL & L3; PSWL = _r; ZF = (_r == 0); }
+:ANDB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xD0 ; L3 { local _r:1 = PSWH & L3; PSWH = _r; }
+:ANDB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xD0 ; L3 { local _r:1 = AL & L3; AL = _r; ZF = (_r == 0); }
+:ANDB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xD0 ; L3 { local _r:1 = AH & L3; AH = _r; ZF = (_r == 0); }
 :ANDB_DP_imm L2 is L0=0xC2 ; L1=0xD0 ; L2 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 & L2; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xD0 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 & L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ANDB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xD0 ; L3 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 & L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -451,6 +523,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CAL_LRB is L0=0xA4 ; L1=0x23 { local _t:2 = LRB; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
 :CAL_off L1 is L0=0xB4 ; L1 ; L2=0x23 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _t:2 = *[DATA]:2 ea0; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
 :CAL_zp L1 is L0=0xB5 ; L1 ; L2=0x23 { local ea0:2 = zext(L1:2); local _t:2 = *[DATA]:2 ea0; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
+:CAL_SSP is L0=0xB5 ; L1=0x00 ; L2=0x23 { local _t:2 = SSP; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
+:CAL_LRB is L0=0xB5 ; L1=0x02 ; L2=0x23 { local _t:2 = LRB; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
+:CAL_PSW is L0=0xB5 ; L1=0x04 ; L2=0x23 { local _t:2 = PSW; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
+:CAL_ACC is L0=0xB5 ; L1=0x06 ; L2=0x23 { local _t:2 = A; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
 :CAL_DP is L0=0xB2 ; L1=0x23 { local ea0:2 = DP; local _t:2 = *[DATA]:2 ea0; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
 :CAL_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x23 { local ea0:2 = (USP + sext(S1:2)); local _t:2 = *[DATA]:2 ea0; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
 :CAL_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x23 { local ea0:2 = (W1 + X1); local _t:2 = *[DATA]:2 ea0; *[DATA]:2 SSP = inst_next; SSP = SSP - 2; call [_t]; }
@@ -468,6 +544,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CLR_LRB is L0=0xA4 ; L1=0x15 { LRB = 0; }
 :CLR_off L1 is L0=0xB4 ; L1 ; L2=0x15 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:2 ea0 = 0; }
 :CLR_zp L1 is L0=0xB5 ; L1 ; L2=0x15 { local ea0:2 = zext(L1:2); *[DATA]:2 ea0 = 0; }
+:CLR_SSP is L0=0xB5 ; L1=0x00 ; L2=0x15 { SSP = 0; }
+:CLR_LRB is L0=0xB5 ; L1=0x02 ; L2=0x15 { LRB = 0; }
+:CLR_PSW is L0=0xB5 ; L1=0x04 ; L2=0x15 { PSW = 0; }
+:CLR_ACC is L0=0xB5 ; L1=0x06 ; L2=0x15 { A = 0; }
 :CLR_DP is L0=0xB2 ; L1=0x15 { local ea0:2 = DP; *[DATA]:2 ea0 = 0; }
 :CLR_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x15 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:2 ea0 = 0; }
 :CLR_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x15 { local ea0:2 = (W1 + X1); *[DATA]:2 ea0 = 0; }
@@ -485,6 +565,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CLRB_PSWL is L0=0xA3 ; L1=0x15 { PSWL = 0; }
 :CLRB_off L1 is L0=0xC4 ; L1 ; L2=0x15 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = 0; }
 :CLRB_zp L1 is L0=0xC5 ; L1 ; L2=0x15 { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = 0; }
+:CLRB_PSW is L0=0xC5 ; L1=0x04 ; L2=0x15 { PSWL = 0; }
+:CLRB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x15 { PSWH = 0; }
+:CLRB_ACC is L0=0xC5 ; L1=0x06 ; L2=0x15 { AL = 0; }
+:CLRB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x15 { AH = 0; }
 :CLRB_DP is L0=0xC2 ; L1=0x15 { local ea0:2 = DP; *[DATA]:1 ea0 = 0; }
 :CLRB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x15 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:1 ea0 = 0; }
 :CLRB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x15 { local ea0:2 = (W1 + X1); *[DATA]:1 ea0 = 0; }
@@ -502,6 +586,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMP_A_LRB is DD=1 & L0=0xA4 ; L1=0xC2 { CF = (A < LRB); ZF = (A == LRB); }
 :CMP_A_off L1 is DD=1 & L0=0xC7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (A < *[DATA]:2 ea0); ZF = (A == *[DATA]:2 ea0); }
 :CMP_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xC2 { local ea0:2 = zext(L1:2); CF = (A < *[DATA]:2 ea0); ZF = (A == *[DATA]:2 ea0); }
+:CMP_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xC2 { CF = (A < SSP); ZF = (A == SSP); }
+:CMP_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xC2 { CF = (A < LRB); ZF = (A == LRB); }
+:CMP_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xC2 { CF = (A < PSW); ZF = (A == PSW); }
+:CMP_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xC2 { CF = (A < A); ZF = (A == A); }
 :CMP_A_DP is DD=1 & L0=0xB2 ; L1=0xC2 { local ea0:2 = DP; CF = (A < *[DATA]:2 ea0); ZF = (A == *[DATA]:2 ea0); }
 :CMP_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xC2 { local ea0:2 = (USP + sext(S1:2)); CF = (A < *[DATA]:2 ea0); ZF = (A == *[DATA]:2 ea0); }
 :CMP_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xC2 { local ea0:2 = (W1 + X1); CF = (A < *[DATA]:2 ea0); ZF = (A == *[DATA]:2 ea0); }
@@ -518,6 +606,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMP_LRB_A is L0=0xA4 ; L1=0xC1 { CF = (LRB < A); ZF = (LRB == A); }
 :CMP_off_A L1 is L0=0xB4 ; L1 ; L2=0xC1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:2 ea0 < A); ZF = (*[DATA]:2 ea0 == A); }
 :CMP_zp_A L1 is L0=0xB5 ; L1 ; L2=0xC1 { local ea0:2 = zext(L1:2); CF = (*[DATA]:2 ea0 < A); ZF = (*[DATA]:2 ea0 == A); }
+:CMP_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xC1 { CF = (SSP < A); ZF = (SSP == A); }
+:CMP_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xC1 { CF = (LRB < A); ZF = (LRB == A); }
+:CMP_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xC1 { CF = (PSW < A); ZF = (PSW == A); }
+:CMP_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xC1 { CF = (A < A); ZF = (A == A); }
 :CMP_DP_A is L0=0xB2 ; L1=0xC1 { local ea0:2 = DP; CF = (*[DATA]:2 ea0 < A); ZF = (*[DATA]:2 ea0 == A); }
 :CMP_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xC1 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:2 ea0 < A); ZF = (*[DATA]:2 ea0 == A); }
 :CMP_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xC1 { local ea0:2 = (W1 + X1); CF = (*[DATA]:2 ea0 < A); ZF = (*[DATA]:2 ea0 == A); }
@@ -550,6 +642,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMP_LRB_imm W2 is L0=0xA4 ; L1=0xC0 ; W2 { CF = (LRB < W2); ZF = (LRB == W2); }
 :CMP_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xC0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:2 ea0 < W3); ZF = (*[DATA]:2 ea0 == W3); }
 :CMP_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xC0 ; W3 { local ea0:2 = zext(L1:2); CF = (*[DATA]:2 ea0 < W3); ZF = (*[DATA]:2 ea0 == W3); }
+:CMP_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xC0 ; W3 { CF = (SSP < W3); ZF = (SSP == W3); }
+:CMP_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xC0 ; W3 { CF = (LRB < W3); ZF = (LRB == W3); }
+:CMP_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xC0 ; W3 { CF = (PSW < W3); ZF = (PSW == W3); }
+:CMP_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xC0 ; W3 { CF = (A < W3); ZF = (A == W3); }
 :CMP_DP_imm W2 is L0=0xB2 ; L1=0xC0 ; W2 { local ea0:2 = DP; CF = (*[DATA]:2 ea0 < W2); ZF = (*[DATA]:2 ea0 == W2); }
 :CMP_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xC0 ; W3 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:2 ea0 < W3); ZF = (*[DATA]:2 ea0 == W3); }
 :CMP_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xC0 ; W3 { local ea0:2 = (W1 + X1); CF = (*[DATA]:2 ea0 < W3); ZF = (*[DATA]:2 ea0 == W3); }
@@ -567,6 +663,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xC2 { CF = (AL < PSWL); ZF = (AL == PSWL); }
 :CMPB_A_off L1 is DD=0 & L0=0xC7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (AL < *[DATA]:1 ea0); ZF = (AL == *[DATA]:1 ea0); }
 :CMPB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xC2 { local ea0:2 = zext(L1:2); CF = (AL < *[DATA]:1 ea0); ZF = (AL == *[DATA]:1 ea0); }
+:CMPB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xC2 { CF = (AL < PSWL); ZF = (AL == PSWL); }
+:CMPB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xC2 { CF = (AL < PSWH); ZF = (AL == PSWH); }
+:CMPB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xC2 { CF = (AL < AL); ZF = (AL == AL); }
+:CMPB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xC2 { CF = (AL < AH); ZF = (AL == AH); }
 :CMPB_A_DP is DD=0 & L0=0xC2 ; L1=0xC2 { local ea0:2 = DP; CF = (AL < *[DATA]:1 ea0); ZF = (AL == *[DATA]:1 ea0); }
 :CMPB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xC2 { local ea0:2 = (USP + sext(S1:2)); CF = (AL < *[DATA]:1 ea0); ZF = (AL == *[DATA]:1 ea0); }
 :CMPB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xC2 { local ea0:2 = (W1 + X1); CF = (AL < *[DATA]:1 ea0); ZF = (AL == *[DATA]:1 ea0); }
@@ -583,6 +683,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPB_PSWL_A is L0=0xA3 ; L1=0xC1 { CF = (PSWL < AL); ZF = (PSWL == AL); }
 :CMPB_off_A L1 is L0=0xC4 ; L1 ; L2=0xC1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:1 ea0 < AL); ZF = (*[DATA]:1 ea0 == AL); }
 :CMPB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xC1 { local ea0:2 = zext(L1:2); CF = (*[DATA]:1 ea0 < AL); ZF = (*[DATA]:1 ea0 == AL); }
+:CMPB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xC1 { CF = (PSWL < AL); ZF = (PSWL == AL); }
+:CMPB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xC1 { CF = (PSWH < AL); ZF = (PSWH == AL); }
+:CMPB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xC1 { CF = (AL < AL); ZF = (AL == AL); }
+:CMPB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xC1 { CF = (AH < AL); ZF = (AH == AL); }
 :CMPB_DP_A is L0=0xC2 ; L1=0xC1 { local ea0:2 = DP; CF = (*[DATA]:1 ea0 < AL); ZF = (*[DATA]:1 ea0 == AL); }
 :CMPB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xC1 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:1 ea0 < AL); ZF = (*[DATA]:1 ea0 == AL); }
 :CMPB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xC1 { local ea0:2 = (W1 + X1); CF = (*[DATA]:1 ea0 < AL); ZF = (*[DATA]:1 ea0 == AL); }
@@ -615,6 +719,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPB_PSWL_imm L2 is L0=0xA3 ; L1=0xC0 ; L2 { CF = (PSWL < L2); ZF = (PSWL == L2); }
 :CMPB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xC0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:1 ea0 < L3); ZF = (*[DATA]:1 ea0 == L3); }
 :CMPB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xC0 ; L3 { local ea0:2 = zext(L1:2); CF = (*[DATA]:1 ea0 < L3); ZF = (*[DATA]:1 ea0 == L3); }
+:CMPB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xC0 ; L3 { CF = (PSWL < L3); ZF = (PSWL == L3); }
+:CMPB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xC0 ; L3 { CF = (PSWH < L3); ZF = (PSWH == L3); }
+:CMPB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xC0 ; L3 { CF = (AL < L3); ZF = (AL == L3); }
+:CMPB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xC0 ; L3 { CF = (AH < L3); ZF = (AH == L3); }
 :CMPB_DP_imm L2 is L0=0xC2 ; L1=0xC0 ; L2 { local ea0:2 = DP; CF = (*[DATA]:1 ea0 < L2); ZF = (*[DATA]:1 ea0 == L2); }
 :CMPB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xC0 ; L3 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:1 ea0 < L3); ZF = (*[DATA]:1 ea0 == L3); }
 :CMPB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xC0 ; L3 { local ea0:2 = (W1 + X1); CF = (*[DATA]:1 ea0 < L3); ZF = (*[DATA]:1 ea0 == L3); }
@@ -632,6 +740,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPC_A_LRB is L0=0xA4 ; L1=0xAC { local ra0:2 = LRB; CF = (A < *:2 ra0); ZF = (A == *:2 ra0); }
 :CMPC_A_off L1 is L0=0xB4 ; L1 ; L2=0xAC { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ra1:2 = *[DATA]:2 ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
 :CMPC_A_zp L1 is L0=0xB5 ; L1 ; L2=0xAC { local ea0:2 = zext(L1:2); local ra1:2 = *[DATA]:2 ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
+:CMPC_A_SSP is L0=0xB5 ; L1=0x00 ; L2=0xAC { local ra0:2 = SSP; CF = (A < *:2 ra0); ZF = (A == *:2 ra0); }
+:CMPC_A_LRB is L0=0xB5 ; L1=0x02 ; L2=0xAC { local ra0:2 = LRB; CF = (A < *:2 ra0); ZF = (A == *:2 ra0); }
+:CMPC_A_PSW is L0=0xB5 ; L1=0x04 ; L2=0xAC { local ra0:2 = PSW; CF = (A < *:2 ra0); ZF = (A == *:2 ra0); }
 :CMPC_A_ACC is L0=0xB5 ; L1=0x06 ; L2=0xAC { local ra0:2 = A; CF = (A < *:2 ra0); ZF = (A == *:2 ra0); }
 :CMPC_A_DP is L0=0xB2 ; L1=0xAC { local ea0:2 = DP; local ra1:2 = *[DATA]:2 ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
 :CMPC_A_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xAC { local ea0:2 = (USP + sext(S1:2)); local ra1:2 = *[DATA]:2 ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
@@ -643,6 +754,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPC_A_n_USP W2 is L0=0xA1 ; L1=0xAD ; W2 { local ea0:2 = (W2 + USP); local ra1:2 = ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
 :CMPC_A_n_off L1, W3 is L0=0xB4 ; L1 ; L2=0xAD ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; CF = (A < *:2 ra2); ZF = (A == *:2 ra2); }
 :CMPC_A_n_zp L1, W3 is L0=0xB5 ; L1 ; L2=0xAD ; W3 { local ea0:2 = zext(L1:2); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; CF = (A < *:2 ra2); ZF = (A == *:2 ra2); }
+:CMPC_A_n_SSP W3 is L0=0xB5 ; L1=0x00 ; L2=0xAD ; W3 { local ea0:2 = (W3 + SSP); local ra1:2 = ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
+:CMPC_A_n_LRB W3 is L0=0xB5 ; L1=0x02 ; L2=0xAD ; W3 { local ea0:2 = (W3 + LRB); local ra1:2 = ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
+:CMPC_A_n_PSW W3 is L0=0xB5 ; L1=0x04 ; L2=0xAD ; W3 { local ea0:2 = (W3 + PSW); local ra1:2 = ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
 :CMPC_A_n_ACC W3 is L0=0xB5 ; L1=0x06 ; L2=0xAD ; W3 { local ea0:2 = (W3 + A); local ra1:2 = ea0; CF = (A < *:2 ra1); ZF = (A == *:2 ra1); }
 :CMPCB_A_n W2 is L0=0x90 ; L1=0x9F ; W2 { local ea0:2 = W2; local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :CMPCB_A_er0 is L0=0x44 ; L1=0xAE { local ra0:2 = er0; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
@@ -657,6 +771,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPCB_A_LRB is L0=0xA4 ; L1=0xAE { local ra0:2 = LRB; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
 :CMPCB_A_off L1 is L0=0xB4 ; L1 ; L2=0xAE { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ra1:2 = *[DATA]:2 ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :CMPCB_A_zp L1 is L0=0xB5 ; L1 ; L2=0xAE { local ea0:2 = zext(L1:2); local ra1:2 = *[DATA]:2 ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
+:CMPCB_A_SSP is L0=0xB5 ; L1=0x00 ; L2=0xAE { local ra0:2 = SSP; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
+:CMPCB_A_LRB is L0=0xB5 ; L1=0x02 ; L2=0xAE { local ra0:2 = LRB; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
+:CMPCB_A_PSW is L0=0xB5 ; L1=0x04 ; L2=0xAE { local ra0:2 = PSW; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
 :CMPCB_A_ACC is L0=0xB5 ; L1=0x06 ; L2=0xAE { local ra0:2 = A; CF = (AL < *:1 ra0); ZF = (AL == *:1 ra0); }
 :CMPCB_A_DP is L0=0xB2 ; L1=0xAE { local ea0:2 = DP; local ra1:2 = *[DATA]:2 ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :CMPCB_A_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xAE { local ea0:2 = (USP + sext(S1:2)); local ra1:2 = *[DATA]:2 ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
@@ -668,6 +785,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :CMPCB_A_n_USP W2 is L0=0xA1 ; L1=0xAF ; W2 { local ea0:2 = (W2 + USP); local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :CMPCB_A_n_off L1, W3 is L0=0xB4 ; L1 ; L2=0xAF ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; CF = (AL < *:1 ra2); ZF = (AL == *:1 ra2); }
 :CMPCB_A_n_zp L1, W3 is L0=0xB5 ; L1 ; L2=0xAF ; W3 { local ea0:2 = zext(L1:2); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; CF = (AL < *:1 ra2); ZF = (AL == *:1 ra2); }
+:CMPCB_A_n_SSP W3 is L0=0xB5 ; L1=0x00 ; L2=0xAF ; W3 { local ea0:2 = (W3 + SSP); local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
+:CMPCB_A_n_LRB W3 is L0=0xB5 ; L1=0x02 ; L2=0xAF ; W3 { local ea0:2 = (W3 + LRB); local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
+:CMPCB_A_n_PSW W3 is L0=0xB5 ; L1=0x04 ; L2=0xAF ; W3 { local ea0:2 = (W3 + PSW); local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :CMPCB_A_n_ACC W3 is L0=0xB5 ; L1=0x06 ; L2=0xAF ; W3 { local ea0:2 = (W3 + A); local ra1:2 = ea0; CF = (AL < *:1 ra1); ZF = (AL == *:1 ra1); }
 :DAA is L0=0x93 { local _hi:1 = ((AL >> 4) >= 10) | (CF != 0); local _lo:1 = ((AL & 0xf) >= 10) | (HC != 0); local _adj:1 = 0; if (_lo == 0) goto <da_hi>; _adj = 6; <da_hi> if (_hi == 0) goto <da_do>; _adj = _adj + 0x60; CF = 1; <da_do> AL = AL + _adj; HC = 0; }
 :DAS is L0=0x94 { local _hi:1 = ((AL >> 4) >= 10) | (CF != 0); local _lo:1 = ((AL & 0xf) >= 10) | (HC != 0); local _adj:1 = 0; if (_lo == 0) goto <da_hi>; _adj = 6; <da_hi> if (_hi == 0) goto <da_do>; _adj = _adj + 0x60; CF = 1; <da_do> AL = AL - _adj; HC = 0; }
@@ -683,6 +803,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :DEC_LRB is L0=0xFE { local _r:2 = LRB - 1; HC = (LRB & 0xf) - 1 > 0xf; LRB = _r; ZF = (_r == 0); }
 :DEC_off L1 is L0=0xB4 ; L1 ; L2=0x17 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 - 1; HC = (*[DATA]:2 ea0 & 0xf) - 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :DEC_zp L1 is L0=0xB5 ; L1 ; L2=0x17 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 - 1; HC = (*[DATA]:2 ea0 & 0xf) - 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:DEC_SSP is L0=0xB5 ; L1=0x00 ; L2=0x17 { local _r:2 = SSP - 1; HC = (SSP & 0xf) - 1 > 0xf; SSP = _r; ZF = (_r == 0); }
+:DEC_LRB is L0=0xB5 ; L1=0x02 ; L2=0x17 { local _r:2 = LRB - 1; HC = (LRB & 0xf) - 1 > 0xf; LRB = _r; ZF = (_r == 0); }
+:DEC_PSW is L0=0xB5 ; L1=0x04 ; L2=0x17 { local _r:2 = PSW - 1; HC = (PSW & 0xf) - 1 > 0xf; PSW = _r; ZF = (_r == 0); }
+:DEC_ACC is L0=0xB5 ; L1=0x06 ; L2=0x17 { local _r:2 = A - 1; HC = (A & 0xf) - 1 > 0xf; A = _r; ZF = (_r == 0); }
 :DEC_DP is L0=0xB2 ; L1=0x17 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 - 1; HC = (*[DATA]:2 ea0 & 0xf) - 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :DEC_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x17 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 - 1; HC = (*[DATA]:2 ea0 & 0xf) - 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :DEC_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x17 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 - 1; HC = (*[DATA]:2 ea0 & 0xf) - 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -699,6 +823,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :DECB_PSWL is L0=0xA3 ; L1=0x17 { local _r:1 = PSWL - 1; HC = (PSWL & 0xf) - 1 > 0xf; PSWL = _r; ZF = (_r == 0); }
 :DECB_off L1 is L0=0xC4 ; L1 ; L2=0x17 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :DECB_zp L1 is L0=0xC5 ; L1 ; L2=0x17 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:DECB_PSW is L0=0xC5 ; L1=0x04 ; L2=0x17 { local _r:1 = PSWL - 1; HC = (PSWL & 0xf) - 1 > 0xf; PSWL = _r; ZF = (_r == 0); }
+:DECB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x17 { local _r:1 = PSWH - 1; HC = (PSWH & 0xf) - 1 > 0xf; PSWH = _r; ZF = (_r == 0); }
+:DECB_ACC is L0=0xC5 ; L1=0x06 ; L2=0x17 { local _r:1 = AL - 1; HC = (AL & 0xf) - 1 > 0xf; AL = _r; ZF = (_r == 0); }
+:DECB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x17 { local _r:1 = AH - 1; HC = (AH & 0xf) - 1 > 0xf; AH = _r; ZF = (_r == 0); }
 :DECB_DP is L0=0xC2 ; L1=0x17 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :DECB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x17 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :DECB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x17 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 - 1; HC = (*[DATA]:1 ea0 & 0xf) - 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -718,6 +846,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :INC_LRB is L0=0xFD { local _r:2 = LRB + 1; HC = (LRB & 0xf) + 1 > 0xf; LRB = _r; ZF = (_r == 0); }
 :INC_off L1 is L0=0xB4 ; L1 ; L2=0x16 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 + 1; HC = (*[DATA]:2 ea0 & 0xf) + 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :INC_zp L1 is L0=0xB5 ; L1 ; L2=0x16 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 + 1; HC = (*[DATA]:2 ea0 & 0xf) + 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:INC_SSP is L0=0xB5 ; L1=0x00 ; L2=0x16 { local _r:2 = SSP + 1; HC = (SSP & 0xf) + 1 > 0xf; SSP = _r; ZF = (_r == 0); }
+:INC_LRB is L0=0xB5 ; L1=0x02 ; L2=0x16 { local _r:2 = LRB + 1; HC = (LRB & 0xf) + 1 > 0xf; LRB = _r; ZF = (_r == 0); }
+:INC_PSW is L0=0xB5 ; L1=0x04 ; L2=0x16 { local _r:2 = PSW + 1; HC = (PSW & 0xf) + 1 > 0xf; PSW = _r; ZF = (_r == 0); }
+:INC_ACC is L0=0xB5 ; L1=0x06 ; L2=0x16 { local _r:2 = A + 1; HC = (A & 0xf) + 1 > 0xf; A = _r; ZF = (_r == 0); }
 :INC_DP is L0=0xB2 ; L1=0x16 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 + 1; HC = (*[DATA]:2 ea0 & 0xf) + 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :INC_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x16 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 + 1; HC = (*[DATA]:2 ea0 & 0xf) + 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :INC_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x16 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 + 1; HC = (*[DATA]:2 ea0 & 0xf) + 1 > 0xf; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -734,6 +866,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :INCB_PSWL is L0=0xA3 ; L1=0x16 { local _r:1 = PSWL + 1; HC = (PSWL & 0xf) + 1 > 0xf; PSWL = _r; ZF = (_r == 0); }
 :INCB_off L1 is L0=0xC4 ; L1 ; L2=0x16 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 + 1; HC = (*[DATA]:1 ea0 & 0xf) + 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :INCB_zp L1 is L0=0xC5 ; L1 ; L2=0x16 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 + 1; HC = (*[DATA]:1 ea0 & 0xf) + 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:INCB_PSW is L0=0xC5 ; L1=0x04 ; L2=0x16 { local _r:1 = PSWL + 1; HC = (PSWL & 0xf) + 1 > 0xf; PSWL = _r; ZF = (_r == 0); }
+:INCB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x16 { local _r:1 = PSWH + 1; HC = (PSWH & 0xf) + 1 > 0xf; PSWH = _r; ZF = (_r == 0); }
+:INCB_ACC is L0=0xC5 ; L1=0x06 ; L2=0x16 { local _r:1 = AL + 1; HC = (AL & 0xf) + 1 > 0xf; AL = _r; ZF = (_r == 0); }
+:INCB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x16 { local _r:1 = AH + 1; HC = (AH & 0xf) + 1 > 0xf; AH = _r; ZF = (_r == 0); }
 :INCB_DP is L0=0xC2 ; L1=0x16 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 + 1; HC = (*[DATA]:1 ea0 & 0xf) + 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :INCB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x16 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 + 1; HC = (*[DATA]:1 ea0 & 0xf) + 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :INCB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x16 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 + 1; HC = (*[DATA]:1 ea0 & 0xf) + 1 > 0xf; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -751,6 +887,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :J_LRB is L0=0xA4 ; L1=0x22 { local _t:2 = LRB; goto [_t]; }
 :J_off L1 is L0=0xB4 ; L1 ; L2=0x22 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _t:2 = *[DATA]:2 ea0; goto [_t]; }
 :J_zp L1 is L0=0xB5 ; L1 ; L2=0x22 { local ea0:2 = zext(L1:2); local _t:2 = *[DATA]:2 ea0; goto [_t]; }
+:J_SSP is L0=0xB5 ; L1=0x00 ; L2=0x22 { local _t:2 = SSP; goto [_t]; }
+:J_LRB is L0=0xB5 ; L1=0x02 ; L2=0x22 { local _t:2 = LRB; goto [_t]; }
+:J_PSW is L0=0xB5 ; L1=0x04 ; L2=0x22 { local _t:2 = PSW; goto [_t]; }
+:J_ACC is L0=0xB5 ; L1=0x06 ; L2=0x22 { local _t:2 = A; goto [_t]; }
 :J_DP is L0=0xB2 ; L1=0x22 { local ea0:2 = DP; local _t:2 = *[DATA]:2 ea0; goto [_t]; }
 :J_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x22 { local ea0:2 = (USP + sext(S1:2)); local _t:2 = *[DATA]:2 ea0; goto [_t]; }
 :J_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x22 { local ea0:2 = (W1 + X1); local _t:2 = *[DATA]:2 ea0; goto [_t]; }
@@ -788,6 +928,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :L_A_X2 is L0=0x41 [ DD=1; globalset(inst_next,DD); ] { A = X2; ZF = (A == 0); }
 :L_A_off L1 is L0=0xE4 ; L1 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); A = *[DATA]:2 ea0; ZF = (A == 0); }
 :L_A_zp L1 is L0=0xE5 ; L1 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = zext(L1:2); A = *[DATA]:2 ea0; ZF = (A == 0); }
+:L_A_SSP is L0=0xE5 ; L1=0x00 [ DD=1; globalset(inst_next,DD); ] { A = SSP; ZF = (A == 0); }
+:L_A_LRB is L0=0xE5 ; L1=0x02 [ DD=1; globalset(inst_next,DD); ] { A = LRB; ZF = (A == 0); }
+:L_A_PSW is L0=0xE5 ; L1=0x04 [ DD=1; globalset(inst_next,DD); ] { A = PSW; ZF = (A == 0); }
+:L_A_ACC is L0=0xE5 ; L1=0x06 [ DD=1; globalset(inst_next,DD); ] { A = A; ZF = (A == 0); }
 :L_A_DP is L0=0xE2 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = DP; A = *[DATA]:2 ea0; ZF = (A == 0); }
 :L_A_usp_USP S1 is L0=0xE3 ; S1 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (USP + sext(S1:2)); A = *[DATA]:2 ea0; ZF = (A == 0); }
 :L_A_n_X1 W1 is L0=0xE0 ; W1 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (W1 + X1); A = *[DATA]:2 ea0; ZF = (A == 0); }
@@ -803,6 +947,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :LB_A_r7 is L0=0x7F [ DD=0; globalset(inst_next,DD); ] { AL = r7; ZF = (AL == 0); }
 :LB_A_off L1 is L0=0xF4 ; L1 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); AL = *[DATA]:1 ea0; ZF = (AL == 0); }
 :LB_A_zp L1 is L0=0xF5 ; L1 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = zext(L1:2); AL = *[DATA]:1 ea0; ZF = (AL == 0); }
+:LB_A_PSW is L0=0xF5 ; L1=0x04 [ DD=0; globalset(inst_next,DD); ] { AL = PSWL; ZF = (AL == 0); }
+:LB_A_PSWH is L0=0xF5 ; L1=0x05 [ DD=0; globalset(inst_next,DD); ] { AL = PSWH; ZF = (AL == 0); }
+:LB_A_ACC is L0=0xF5 ; L1=0x06 [ DD=0; globalset(inst_next,DD); ] { AL = AL; ZF = (AL == 0); }
+:LB_A_ACCH is L0=0xF5 ; L1=0x07 [ DD=0; globalset(inst_next,DD); ] { AL = AH; ZF = (AL == 0); }
 :LB_A_DP is L0=0xF2 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = DP; AL = *[DATA]:1 ea0; ZF = (AL == 0); }
 :LB_A_usp_USP S1 is L0=0xF3 ; S1 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (USP + sext(S1:2)); AL = *[DATA]:1 ea0; ZF = (AL == 0); }
 :LB_A_n_X1 W1 is L0=0xF0 ; W1 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (W1 + X1); AL = *[DATA]:1 ea0; ZF = (AL == 0); }
@@ -820,6 +968,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :LC_A_LRB is L0=0xA4 ; L1=0xA8 { local ra0:2 = LRB; A = *:2 ra0; ZF = (A == 0); }
 :LC_A_off L1 is L0=0xB4 ; L1 ; L2=0xA8 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ra1:2 = *[DATA]:2 ea0; A = *:2 ra1; ZF = (A == 0); }
 :LC_A_zp L1 is L0=0xB5 ; L1 ; L2=0xA8 { local ea0:2 = zext(L1:2); local ra1:2 = *[DATA]:2 ea0; A = *:2 ra1; ZF = (A == 0); }
+:LC_A_SSP is L0=0xB5 ; L1=0x00 ; L2=0xA8 { local ra0:2 = SSP; A = *:2 ra0; ZF = (A == 0); }
+:LC_A_LRB is L0=0xB5 ; L1=0x02 ; L2=0xA8 { local ra0:2 = LRB; A = *:2 ra0; ZF = (A == 0); }
+:LC_A_PSW is L0=0xB5 ; L1=0x04 ; L2=0xA8 { local ra0:2 = PSW; A = *:2 ra0; ZF = (A == 0); }
 :LC_A_ACC is L0=0xB5 ; L1=0x06 ; L2=0xA8 { local ra0:2 = A; A = *:2 ra0; ZF = (A == 0); }
 :LC_A_DP is L0=0xB2 ; L1=0xA8 { local ea0:2 = DP; local ra1:2 = *[DATA]:2 ea0; A = *:2 ra1; ZF = (A == 0); }
 :LC_A_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xA8 { local ea0:2 = (USP + sext(S1:2)); local ra1:2 = *[DATA]:2 ea0; A = *:2 ra1; ZF = (A == 0); }
@@ -831,6 +982,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :LC_A_n_USP W2 is L0=0xA1 ; L1=0xA9 ; W2 { local ea0:2 = (W2 + USP); local ra1:2 = ea0; A = *:2 ra1; ZF = (A == 0); }
 :LC_A_n_off L1, W3 is L0=0xB4 ; L1 ; L2=0xA9 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; A = *:2 ra2; ZF = (A == 0); }
 :LC_A_n_zp L1, W3 is L0=0xB5 ; L1 ; L2=0xA9 ; W3 { local ea0:2 = zext(L1:2); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; A = *:2 ra2; ZF = (A == 0); }
+:LC_A_n_SSP W3 is L0=0xB5 ; L1=0x00 ; L2=0xA9 ; W3 { local ea0:2 = (W3 + SSP); local ra1:2 = ea0; A = *:2 ra1; ZF = (A == 0); }
+:LC_A_n_LRB W3 is L0=0xB5 ; L1=0x02 ; L2=0xA9 ; W3 { local ea0:2 = (W3 + LRB); local ra1:2 = ea0; A = *:2 ra1; ZF = (A == 0); }
+:LC_A_n_PSW W3 is L0=0xB5 ; L1=0x04 ; L2=0xA9 ; W3 { local ea0:2 = (W3 + PSW); local ra1:2 = ea0; A = *:2 ra1; ZF = (A == 0); }
 :LC_A_n_ACC W3 is L0=0xB5 ; L1=0x06 ; L2=0xA9 ; W3 { local ea0:2 = (W3 + A); local ra1:2 = ea0; A = *:2 ra1; ZF = (A == 0); }
 :LCB_A_n W2 is L0=0x90 ; L1=0x9D ; W2 { local ea0:2 = W2; local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :LCB_A_er0 is L0=0x44 ; L1=0xAA { local ra0:2 = er0; AL = *:1 ra0; ZF = (AL == 0); }
@@ -845,6 +999,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :LCB_A_LRB is L0=0xA4 ; L1=0xAA { local ra0:2 = LRB; AL = *:1 ra0; ZF = (AL == 0); }
 :LCB_A_off L1 is L0=0xB4 ; L1 ; L2=0xAA { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ra1:2 = *[DATA]:2 ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :LCB_A_zp L1 is L0=0xB5 ; L1 ; L2=0xAA { local ea0:2 = zext(L1:2); local ra1:2 = *[DATA]:2 ea0; AL = *:1 ra1; ZF = (AL == 0); }
+:LCB_A_SSP is L0=0xB5 ; L1=0x00 ; L2=0xAA { local ra0:2 = SSP; AL = *:1 ra0; ZF = (AL == 0); }
+:LCB_A_LRB is L0=0xB5 ; L1=0x02 ; L2=0xAA { local ra0:2 = LRB; AL = *:1 ra0; ZF = (AL == 0); }
+:LCB_A_PSW is L0=0xB5 ; L1=0x04 ; L2=0xAA { local ra0:2 = PSW; AL = *:1 ra0; ZF = (AL == 0); }
 :LCB_A_ACC is L0=0xB5 ; L1=0x06 ; L2=0xAA { local ra0:2 = A; AL = *:1 ra0; ZF = (AL == 0); }
 :LCB_A_DP is L0=0xB2 ; L1=0xAA { local ea0:2 = DP; local ra1:2 = *[DATA]:2 ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :LCB_A_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xAA { local ea0:2 = (USP + sext(S1:2)); local ra1:2 = *[DATA]:2 ea0; AL = *:1 ra1; ZF = (AL == 0); }
@@ -856,6 +1013,9 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :LCB_A_n_USP W2 is L0=0xA1 ; L1=0xAB ; W2 { local ea0:2 = (W2 + USP); local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :LCB_A_n_off L1, W3 is L0=0xB4 ; L1 ; L2=0xAB ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; AL = *:1 ra2; ZF = (AL == 0); }
 :LCB_A_n_zp L1, W3 is L0=0xB5 ; L1 ; L2=0xAB ; W3 { local ea0:2 = zext(L1:2); local ea1:2 = (W3 + *[DATA]:2 ea0); local ra2:2 = ea1; AL = *:1 ra2; ZF = (AL == 0); }
+:LCB_A_n_SSP W3 is L0=0xB5 ; L1=0x00 ; L2=0xAB ; W3 { local ea0:2 = (W3 + SSP); local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
+:LCB_A_n_LRB W3 is L0=0xB5 ; L1=0x02 ; L2=0xAB ; W3 { local ea0:2 = (W3 + LRB); local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
+:LCB_A_n_PSW W3 is L0=0xB5 ; L1=0x04 ; L2=0xAB ; W3 { local ea0:2 = (W3 + PSW); local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :LCB_A_n_ACC W3 is L0=0xB5 ; L1=0x06 ; L2=0xAB ; W3 { local ea0:2 = (W3 + A); local ra1:2 = ea0; AL = *:1 ra1; ZF = (AL == 0); }
 :MB_C_r0_0 is L0=0x20 ; L1=0x28 { CF = ((r0 >> 0) & 1) != 0; }
 :MB_C_r0_1 is L0=0x20 ; L1=0x29 { CF = ((r0 >> 1) & 1) != 0; }
@@ -946,13 +1106,45 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MB_C_off_6 L1 is L0=0xC4 ; L1 ; L2=0x2E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = ((*[DATA]:1 ea0 >> 6) & 1) != 0; }
 :MB_C_off_7 L1 is L0=0xC4 ; L1 ; L2=0x2F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; }
 :MB_C_zp_0 L1 is L0=0xC5 ; L1 ; L2=0x28 { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 0) & 1) != 0; }
+:MB_C_PSW_0 is L0=0xC5 ; L1=0x04 ; L2=0x28 { CF = ((PSWL >> 0) & 1) != 0; }
+:MB_C_PSWH_0 is L0=0xC5 ; L1=0x05 ; L2=0x28 { CF = ((PSWH >> 0) & 1) != 0; }
+:MB_C_ACC_0 is L0=0xC5 ; L1=0x06 ; L2=0x28 { CF = ((AL >> 0) & 1) != 0; }
+:MB_C_ACCH_0 is L0=0xC5 ; L1=0x07 ; L2=0x28 { CF = ((AH >> 0) & 1) != 0; }
 :MB_C_zp_1 L1 is L0=0xC5 ; L1 ; L2=0x29 { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 1) & 1) != 0; }
+:MB_C_PSW_1 is L0=0xC5 ; L1=0x04 ; L2=0x29 { CF = ((PSWL >> 1) & 1) != 0; }
+:MB_C_PSWH_1 is L0=0xC5 ; L1=0x05 ; L2=0x29 { CF = ((PSWH >> 1) & 1) != 0; }
+:MB_C_ACC_1 is L0=0xC5 ; L1=0x06 ; L2=0x29 { CF = ((AL >> 1) & 1) != 0; }
+:MB_C_ACCH_1 is L0=0xC5 ; L1=0x07 ; L2=0x29 { CF = ((AH >> 1) & 1) != 0; }
 :MB_C_zp_2 L1 is L0=0xC5 ; L1 ; L2=0x2A { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 2) & 1) != 0; }
+:MB_C_PSW_2 is L0=0xC5 ; L1=0x04 ; L2=0x2A { CF = ((PSWL >> 2) & 1) != 0; }
+:MB_C_PSWH_2 is L0=0xC5 ; L1=0x05 ; L2=0x2A { CF = ((PSWH >> 2) & 1) != 0; }
+:MB_C_ACC_2 is L0=0xC5 ; L1=0x06 ; L2=0x2A { CF = ((AL >> 2) & 1) != 0; }
+:MB_C_ACCH_2 is L0=0xC5 ; L1=0x07 ; L2=0x2A { CF = ((AH >> 2) & 1) != 0; }
 :MB_C_zp_3 L1 is L0=0xC5 ; L1 ; L2=0x2B { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 3) & 1) != 0; }
+:MB_C_PSW_3 is L0=0xC5 ; L1=0x04 ; L2=0x2B { CF = ((PSWL >> 3) & 1) != 0; }
+:MB_C_PSWH_3 is L0=0xC5 ; L1=0x05 ; L2=0x2B { CF = ((PSWH >> 3) & 1) != 0; }
+:MB_C_ACC_3 is L0=0xC5 ; L1=0x06 ; L2=0x2B { CF = ((AL >> 3) & 1) != 0; }
+:MB_C_ACCH_3 is L0=0xC5 ; L1=0x07 ; L2=0x2B { CF = ((AH >> 3) & 1) != 0; }
 :MB_C_zp_4 L1 is L0=0xC5 ; L1 ; L2=0x2C { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 4) & 1) != 0; }
+:MB_C_PSW_4 is L0=0xC5 ; L1=0x04 ; L2=0x2C { CF = ((PSWL >> 4) & 1) != 0; }
+:MB_C_PSWH_4 is L0=0xC5 ; L1=0x05 ; L2=0x2C { CF = ((PSWH >> 4) & 1) != 0; }
+:MB_C_ACC_4 is L0=0xC5 ; L1=0x06 ; L2=0x2C { CF = ((AL >> 4) & 1) != 0; }
+:MB_C_ACCH_4 is L0=0xC5 ; L1=0x07 ; L2=0x2C { CF = ((AH >> 4) & 1) != 0; }
 :MB_C_zp_5 L1 is L0=0xC5 ; L1 ; L2=0x2D { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 5) & 1) != 0; }
+:MB_C_PSW_5 is L0=0xC5 ; L1=0x04 ; L2=0x2D { CF = ((PSWL >> 5) & 1) != 0; }
+:MB_C_PSWH_5 is L0=0xC5 ; L1=0x05 ; L2=0x2D { CF = ((PSWH >> 5) & 1) != 0; }
+:MB_C_ACC_5 is L0=0xC5 ; L1=0x06 ; L2=0x2D { CF = ((AL >> 5) & 1) != 0; }
+:MB_C_ACCH_5 is L0=0xC5 ; L1=0x07 ; L2=0x2D { CF = ((AH >> 5) & 1) != 0; }
 :MB_C_zp_6 L1 is L0=0xC5 ; L1 ; L2=0x2E { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 6) & 1) != 0; }
+:MB_C_PSW_6 is L0=0xC5 ; L1=0x04 ; L2=0x2E { CF = ((PSWL >> 6) & 1) != 0; }
+:MB_C_PSWH_6 is L0=0xC5 ; L1=0x05 ; L2=0x2E { CF = ((PSWH >> 6) & 1) != 0; }
+:MB_C_ACC_6 is L0=0xC5 ; L1=0x06 ; L2=0x2E { CF = ((AL >> 6) & 1) != 0; }
+:MB_C_ACCH_6 is L0=0xC5 ; L1=0x07 ; L2=0x2E { CF = ((AH >> 6) & 1) != 0; }
 :MB_C_zp_7 L1 is L0=0xC5 ; L1 ; L2=0x2F { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; }
+:MB_C_PSW_7 is L0=0xC5 ; L1=0x04 ; L2=0x2F { CF = ((PSWL >> 7) & 1) != 0; }
+:MB_C_PSWH_7 is L0=0xC5 ; L1=0x05 ; L2=0x2F { CF = ((PSWH >> 7) & 1) != 0; }
+:MB_C_ACC_7 is L0=0xC5 ; L1=0x06 ; L2=0x2F { CF = ((AL >> 7) & 1) != 0; }
+:MB_C_ACCH_7 is L0=0xC5 ; L1=0x07 ; L2=0x2F { CF = ((AH >> 7) & 1) != 0; }
 :MB_C_DP_0 is L0=0xC2 ; L1=0x28 { local ea0:2 = DP; CF = ((*[DATA]:1 ea0 >> 0) & 1) != 0; }
 :MB_C_DP_1 is L0=0xC2 ; L1=0x29 { local ea0:2 = DP; CF = ((*[DATA]:1 ea0 >> 1) & 1) != 0; }
 :MB_C_DP_2 is L0=0xC2 ; L1=0x2A { local ea0:2 = DP; CF = ((*[DATA]:1 ea0 >> 2) & 1) != 0; }
@@ -1074,13 +1266,45 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MB_off_6_C L1 is L0=0xC4 ; L1 ; L2=0x3E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xbf) | (CF << 6); }
 :MB_off_7_C L1 is L0=0xC4 ; L1 ; L2=0x3F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0x7f) | (CF << 7); }
 :MB_zp_0_C L1 is L0=0xC5 ; L1 ; L2=0x38 { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfe) | (CF << 0); }
+:MB_PSW_0_C is L0=0xC5 ; L1=0x04 ; L2=0x38 { PSWL = (PSWL & 0xfe) | (CF << 0); }
+:MB_PSWH_0_C is L0=0xC5 ; L1=0x05 ; L2=0x38 { PSWH = (PSWH & 0xfe) | (CF << 0); }
+:MB_ACC_0_C is L0=0xC5 ; L1=0x06 ; L2=0x38 { AL = (AL & 0xfe) | (CF << 0); }
+:MB_ACCH_0_C is L0=0xC5 ; L1=0x07 ; L2=0x38 { AH = (AH & 0xfe) | (CF << 0); }
 :MB_zp_1_C L1 is L0=0xC5 ; L1 ; L2=0x39 { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfd) | (CF << 1); }
+:MB_PSW_1_C is L0=0xC5 ; L1=0x04 ; L2=0x39 { PSWL = (PSWL & 0xfd) | (CF << 1); }
+:MB_PSWH_1_C is L0=0xC5 ; L1=0x05 ; L2=0x39 { PSWH = (PSWH & 0xfd) | (CF << 1); }
+:MB_ACC_1_C is L0=0xC5 ; L1=0x06 ; L2=0x39 { AL = (AL & 0xfd) | (CF << 1); }
+:MB_ACCH_1_C is L0=0xC5 ; L1=0x07 ; L2=0x39 { AH = (AH & 0xfd) | (CF << 1); }
 :MB_zp_2_C L1 is L0=0xC5 ; L1 ; L2=0x3A { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfb) | (CF << 2); }
+:MB_PSW_2_C is L0=0xC5 ; L1=0x04 ; L2=0x3A { PSWL = (PSWL & 0xfb) | (CF << 2); }
+:MB_PSWH_2_C is L0=0xC5 ; L1=0x05 ; L2=0x3A { PSWH = (PSWH & 0xfb) | (CF << 2); }
+:MB_ACC_2_C is L0=0xC5 ; L1=0x06 ; L2=0x3A { AL = (AL & 0xfb) | (CF << 2); }
+:MB_ACCH_2_C is L0=0xC5 ; L1=0x07 ; L2=0x3A { AH = (AH & 0xfb) | (CF << 2); }
 :MB_zp_3_C L1 is L0=0xC5 ; L1 ; L2=0x3B { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xf7) | (CF << 3); }
+:MB_PSW_3_C is L0=0xC5 ; L1=0x04 ; L2=0x3B { PSWL = (PSWL & 0xf7) | (CF << 3); }
+:MB_PSWH_3_C is L0=0xC5 ; L1=0x05 ; L2=0x3B { PSWH = (PSWH & 0xf7) | (CF << 3); }
+:MB_ACC_3_C is L0=0xC5 ; L1=0x06 ; L2=0x3B { AL = (AL & 0xf7) | (CF << 3); }
+:MB_ACCH_3_C is L0=0xC5 ; L1=0x07 ; L2=0x3B { AH = (AH & 0xf7) | (CF << 3); }
 :MB_zp_4_C L1 is L0=0xC5 ; L1 ; L2=0x3C { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xef) | (CF << 4); }
+:MB_PSW_4_C is L0=0xC5 ; L1=0x04 ; L2=0x3C { PSWL = (PSWL & 0xef) | (CF << 4); }
+:MB_PSWH_4_C is L0=0xC5 ; L1=0x05 ; L2=0x3C { PSWH = (PSWH & 0xef) | (CF << 4); }
+:MB_ACC_4_C is L0=0xC5 ; L1=0x06 ; L2=0x3C { AL = (AL & 0xef) | (CF << 4); }
+:MB_ACCH_4_C is L0=0xC5 ; L1=0x07 ; L2=0x3C { AH = (AH & 0xef) | (CF << 4); }
 :MB_zp_5_C L1 is L0=0xC5 ; L1 ; L2=0x3D { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xdf) | (CF << 5); }
+:MB_PSW_5_C is L0=0xC5 ; L1=0x04 ; L2=0x3D { PSWL = (PSWL & 0xdf) | (CF << 5); }
+:MB_PSWH_5_C is L0=0xC5 ; L1=0x05 ; L2=0x3D { PSWH = (PSWH & 0xdf) | (CF << 5); }
+:MB_ACC_5_C is L0=0xC5 ; L1=0x06 ; L2=0x3D { AL = (AL & 0xdf) | (CF << 5); }
+:MB_ACCH_5_C is L0=0xC5 ; L1=0x07 ; L2=0x3D { AH = (AH & 0xdf) | (CF << 5); }
 :MB_zp_6_C L1 is L0=0xC5 ; L1 ; L2=0x3E { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xbf) | (CF << 6); }
+:MB_PSW_6_C is L0=0xC5 ; L1=0x04 ; L2=0x3E { PSWL = (PSWL & 0xbf) | (CF << 6); }
+:MB_PSWH_6_C is L0=0xC5 ; L1=0x05 ; L2=0x3E { PSWH = (PSWH & 0xbf) | (CF << 6); }
+:MB_ACC_6_C is L0=0xC5 ; L1=0x06 ; L2=0x3E { AL = (AL & 0xbf) | (CF << 6); }
+:MB_ACCH_6_C is L0=0xC5 ; L1=0x07 ; L2=0x3E { AH = (AH & 0xbf) | (CF << 6); }
 :MB_zp_7_C L1 is L0=0xC5 ; L1 ; L2=0x3F { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0x7f) | (CF << 7); }
+:MB_PSW_7_C is L0=0xC5 ; L1=0x04 ; L2=0x3F { PSWL = (PSWL & 0x7f) | (CF << 7); }
+:MB_PSWH_7_C is L0=0xC5 ; L1=0x05 ; L2=0x3F { PSWH = (PSWH & 0x7f) | (CF << 7); }
+:MB_ACC_7_C is L0=0xC5 ; L1=0x06 ; L2=0x3F { AL = (AL & 0x7f) | (CF << 7); }
+:MB_ACCH_7_C is L0=0xC5 ; L1=0x07 ; L2=0x3F { AH = (AH & 0x7f) | (CF << 7); }
 :MB_DP_0_C is L0=0xC2 ; L1=0x38 { local ea0:2 = DP; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfe) | (CF << 0); }
 :MB_DP_1_C is L0=0xC2 ; L1=0x39 { local ea0:2 = DP; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfd) | (CF << 1); }
 :MB_DP_2_C is L0=0xC2 ; L1=0x3A { local ea0:2 = DP; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & 0xfb) | (CF << 2); }
@@ -1125,6 +1349,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MBR_C_PSWL is L0=0xA3 ; L1=0x21 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (PSWL & _m) != 0; }
 :MBR_C_off L1 is L0=0xC4 ; L1 ; L2=0x21 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (*[DATA]:1 ea0 & _m) != 0; }
 :MBR_C_zp L1 is L0=0xC5 ; L1 ; L2=0x21 { local ea0:2 = zext(L1:2); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (*[DATA]:1 ea0 & _m) != 0; }
+:MBR_C_PSW is L0=0xC5 ; L1=0x04 ; L2=0x21 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (PSWL & _m) != 0; }
+:MBR_C_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x21 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (PSWH & _m) != 0; }
+:MBR_C_ACC is L0=0xC5 ; L1=0x06 ; L2=0x21 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (AL & _m) != 0; }
+:MBR_C_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x21 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (AH & _m) != 0; }
 :MBR_C_DP is L0=0xC2 ; L1=0x21 { local ea0:2 = DP; local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (*[DATA]:1 ea0 & _m) != 0; }
 :MBR_C_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x21 { local ea0:2 = (USP + sext(S1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (*[DATA]:1 ea0 & _m) != 0; }
 :MBR_C_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x21 { local ea0:2 = (W1 + X1); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; CF = (*[DATA]:1 ea0 & _m) != 0; }
@@ -1141,6 +1369,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MBR_PSWL_C is L0=0xA3 ; L1=0x20 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; PSWL = (PSWL & ~_m) | (CF * _m); }
 :MBR_off_C L1 is L0=0xC4 ; L1 ; L2=0x20 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & ~_m) | (CF * _m); }
 :MBR_zp_C L1 is L0=0xC5 ; L1 ; L2=0x20 { local ea0:2 = zext(L1:2); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & ~_m) | (CF * _m); }
+:MBR_PSW_C is L0=0xC5 ; L1=0x04 ; L2=0x20 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; PSWL = (PSWL & ~_m) | (CF * _m); }
+:MBR_PSWH_C is L0=0xC5 ; L1=0x05 ; L2=0x20 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; PSWH = (PSWH & ~_m) | (CF * _m); }
+:MBR_ACC_C is L0=0xC5 ; L1=0x06 ; L2=0x20 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; AL = (AL & ~_m) | (CF * _m); }
+:MBR_ACCH_C is L0=0xC5 ; L1=0x07 ; L2=0x20 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; AH = (AH & ~_m) | (CF * _m); }
 :MBR_DP_C is L0=0xC2 ; L1=0x20 { local ea0:2 = DP; local _sh:1 = AL & 7; local _m:1 = 1 << _sh; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & ~_m) | (CF * _m); }
 :MBR_usp_USP_C S1 is L0=0xC3 ; S1 ; L2=0x20 { local ea0:2 = (USP + sext(S1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & ~_m) | (CF * _m); }
 :MBR_n_X1_C W1 is L0=0xC0 ; W1 ; L2=0x20 { local ea0:2 = (W1 + X1); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; *[DATA]:1 ea0 = (*[DATA]:1 ea0 & ~_m) | (CF * _m); }
@@ -1157,6 +1389,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_A_LRB is L0=0xA4 ; L1=0x99 [ DD=1; globalset(inst_next,DD); ] { A = LRB; }
 :MOV_A_off L1 is L0=0xB4 ; L1 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); A = *[DATA]:2 ea0; }
 :MOV_A_zp L1 is L0=0xB5 ; L1 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = zext(L1:2); A = *[DATA]:2 ea0; }
+:MOV_A_SSP is L0=0xB5 ; L1=0x00 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { A = SSP; }
+:MOV_A_LRB is L0=0xB5 ; L1=0x02 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { A = LRB; }
+:MOV_A_PSW is L0=0xB5 ; L1=0x04 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { A = PSW; }
+:MOV_A_ACC is L0=0xB5 ; L1=0x06 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { A = A; }
 :MOV_A_DP is L0=0xB2 ; L1=0x99 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = DP; A = *[DATA]:2 ea0; }
 :MOV_A_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (USP + sext(S1:2)); A = *[DATA]:2 ea0; }
 :MOV_A_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x99 [ DD=1; globalset(inst_next,DD); ] { local ea0:2 = (W1 + X1); A = *[DATA]:2 ea0; }
@@ -1175,6 +1411,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_DP_LRB is L0=0xA4 ; L1=0x7A { DP = LRB; }
 :MOV_DP_off L1 is L0=0xB4 ; L1 ; L2=0x7A { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); DP = *[DATA]:2 ea0; }
 :MOV_DP_zp L1 is L0=0xB5 ; L1 ; L2=0x7A { local ea0:2 = zext(L1:2); DP = *[DATA]:2 ea0; }
+:MOV_DP_SSP is L0=0xB5 ; L1=0x00 ; L2=0x7A { DP = SSP; }
+:MOV_DP_LRB is L0=0xB5 ; L1=0x02 ; L2=0x7A { DP = LRB; }
+:MOV_DP_PSW is L0=0xB5 ; L1=0x04 ; L2=0x7A { DP = PSW; }
+:MOV_DP_ACC is L0=0xB5 ; L1=0x06 ; L2=0x7A { DP = A; }
 :MOV_DP_DP is L0=0xB2 ; L1=0x7A { local ea0:2 = DP; DP = *[DATA]:2 ea0; }
 :MOV_DP_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x7A { local ea0:2 = (USP + sext(S1:2)); DP = *[DATA]:2 ea0; }
 :MOV_DP_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x7A { local ea0:2 = (W1 + X1); DP = *[DATA]:2 ea0; }
@@ -1232,9 +1472,25 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_er2_off L1 is L0=0xB4 ; L1 ; L2=0x4A { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); er2 = *[DATA]:2 ea0; }
 :MOV_er3_off L1 is L0=0xB4 ; L1 ; L2=0x4B { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); er3 = *[DATA]:2 ea0; }
 :MOV_er0_zp L1 is L0=0xB5 ; L1 ; L2=0x48 { local ea0:2 = zext(L1:2); er0 = *[DATA]:2 ea0; }
+:MOV_er0_SSP is L0=0xB5 ; L1=0x00 ; L2=0x48 { er0 = SSP; }
+:MOV_er0_LRB is L0=0xB5 ; L1=0x02 ; L2=0x48 { er0 = LRB; }
+:MOV_er0_PSW is L0=0xB5 ; L1=0x04 ; L2=0x48 { er0 = PSW; }
+:MOV_er0_ACC is L0=0xB5 ; L1=0x06 ; L2=0x48 { er0 = A; }
 :MOV_er1_zp L1 is L0=0xB5 ; L1 ; L2=0x49 { local ea0:2 = zext(L1:2); er1 = *[DATA]:2 ea0; }
+:MOV_er1_SSP is L0=0xB5 ; L1=0x00 ; L2=0x49 { er1 = SSP; }
+:MOV_er1_LRB is L0=0xB5 ; L1=0x02 ; L2=0x49 { er1 = LRB; }
+:MOV_er1_PSW is L0=0xB5 ; L1=0x04 ; L2=0x49 { er1 = PSW; }
+:MOV_er1_ACC is L0=0xB5 ; L1=0x06 ; L2=0x49 { er1 = A; }
 :MOV_er2_zp L1 is L0=0xB5 ; L1 ; L2=0x4A { local ea0:2 = zext(L1:2); er2 = *[DATA]:2 ea0; }
+:MOV_er2_SSP is L0=0xB5 ; L1=0x00 ; L2=0x4A { er2 = SSP; }
+:MOV_er2_LRB is L0=0xB5 ; L1=0x02 ; L2=0x4A { er2 = LRB; }
+:MOV_er2_PSW is L0=0xB5 ; L1=0x04 ; L2=0x4A { er2 = PSW; }
+:MOV_er2_ACC is L0=0xB5 ; L1=0x06 ; L2=0x4A { er2 = A; }
 :MOV_er3_zp L1 is L0=0xB5 ; L1 ; L2=0x4B { local ea0:2 = zext(L1:2); er3 = *[DATA]:2 ea0; }
+:MOV_er3_SSP is L0=0xB5 ; L1=0x00 ; L2=0x4B { er3 = SSP; }
+:MOV_er3_LRB is L0=0xB5 ; L1=0x02 ; L2=0x4B { er3 = LRB; }
+:MOV_er3_PSW is L0=0xB5 ; L1=0x04 ; L2=0x4B { er3 = PSW; }
+:MOV_er3_ACC is L0=0xB5 ; L1=0x06 ; L2=0x4B { er3 = A; }
 :MOV_er0_DP is L0=0xB2 ; L1=0x48 { local ea0:2 = DP; er0 = *[DATA]:2 ea0; }
 :MOV_er1_DP is L0=0xB2 ; L1=0x49 { local ea0:2 = DP; er1 = *[DATA]:2 ea0; }
 :MOV_er2_DP is L0=0xB2 ; L1=0x4A { local ea0:2 = DP; er2 = *[DATA]:2 ea0; }
@@ -1263,6 +1519,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_LRB_LRB is L0=0xA4 ; L1=0x7F { LRB = LRB; }
 :MOV_LRB_off L1 is L0=0xB4 ; L1 ; L2=0x7F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); LRB = *[DATA]:2 ea0; }
 :MOV_LRB_zp L1 is L0=0xB5 ; L1 ; L2=0x7F { local ea0:2 = zext(L1:2); LRB = *[DATA]:2 ea0; }
+:MOV_LRB_SSP is L0=0xB5 ; L1=0x00 ; L2=0x7F { LRB = SSP; }
+:MOV_LRB_LRB is L0=0xB5 ; L1=0x02 ; L2=0x7F { LRB = LRB; }
+:MOV_LRB_PSW is L0=0xB5 ; L1=0x04 ; L2=0x7F { LRB = PSW; }
+:MOV_LRB_ACC is L0=0xB5 ; L1=0x06 ; L2=0x7F { LRB = A; }
 :MOV_LRB_DP is L0=0xB2 ; L1=0x7F { local ea0:2 = DP; LRB = *[DATA]:2 ea0; }
 :MOV_LRB_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x7F { local ea0:2 = (USP + sext(S1:2)); LRB = *[DATA]:2 ea0; }
 :MOV_LRB_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x7F { local ea0:2 = (W1 + X1); LRB = *[DATA]:2 ea0; }
@@ -1274,6 +1534,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_LRB_A is L0=0xA4 ; L1=0x8A { LRB = A; }
 :MOV_off_A L1 is L0=0xB4 ; L1 ; L2=0x8A { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:2 ea0 = A; }
 :MOV_zp_A L1 is L0=0xB5 ; L1 ; L2=0x8A { local ea0:2 = zext(L1:2); *[DATA]:2 ea0 = A; }
+:MOV_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0x8A { SSP = A; }
+:MOV_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0x8A { LRB = A; }
+:MOV_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0x8A { PSW = A; }
+:MOV_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0x8A { A = A; }
 :MOV_DP_A is L0=0xB2 ; L1=0x8A { local ea0:2 = DP; *[DATA]:2 ea0 = A; }
 :MOV_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0x8A { local ea0:2 = (USP + sext(S1:2)); *[DATA]:2 ea0 = A; }
 :MOV_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0x8A { local ea0:2 = (W1 + X1); *[DATA]:2 ea0 = A; }
@@ -1285,6 +1549,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_LRB_imm W1 is L0=0x57 ; W1 { LRB = W1; }
 :MOV_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0x98 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:2 ea0 = W3; }
 :MOV_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0x98 ; W3 { local ea0:2 = zext(L1:2); *[DATA]:2 ea0 = W3; }
+:MOV_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0x98 ; W3 { SSP = W3; }
+:MOV_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0x98 ; W3 { LRB = W3; }
+:MOV_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0x98 ; W3 { PSW = W3; }
+:MOV_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0x98 ; W3 { A = W3; }
 :MOV_DP_imm W2 is L0=0xB2 ; L1=0x98 ; W2 { local ea0:2 = DP; *[DATA]:2 ea0 = W2; }
 :MOV_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0x98 ; W3 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:2 ea0 = W3; }
 :MOV_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0x98 ; W3 { local ea0:2 = (W1 + X1); *[DATA]:2 ea0 = W3; }
@@ -1317,6 +1585,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_PSW_LRB is L0=0xA4 ; L1=0x7D { PSW = LRB; }
 :MOV_PSW_off L1 is L0=0xB4 ; L1 ; L2=0x7D { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); PSW = *[DATA]:2 ea0; }
 :MOV_PSW_zp L1 is L0=0xB5 ; L1 ; L2=0x7D { local ea0:2 = zext(L1:2); PSW = *[DATA]:2 ea0; }
+:MOV_PSW_SSP is L0=0xB5 ; L1=0x00 ; L2=0x7D { PSW = SSP; }
+:MOV_PSW_LRB is L0=0xB5 ; L1=0x02 ; L2=0x7D { PSW = LRB; }
+:MOV_PSW_PSW is L0=0xB5 ; L1=0x04 ; L2=0x7D { PSW = PSW; }
+:MOV_PSW_ACC is L0=0xB5 ; L1=0x06 ; L2=0x7D { PSW = A; }
 :MOV_PSW_DP is L0=0xB2 ; L1=0x7D { local ea0:2 = DP; PSW = *[DATA]:2 ea0; }
 :MOV_PSW_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x7D { local ea0:2 = (USP + sext(S1:2)); PSW = *[DATA]:2 ea0; }
 :MOV_PSW_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x7D { local ea0:2 = (W1 + X1); PSW = *[DATA]:2 ea0; }
@@ -1333,6 +1605,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_SSP_LRB is L0=0xA4 ; L1=0x7E { SSP = LRB; }
 :MOV_SSP_off L1 is L0=0xB4 ; L1 ; L2=0x7E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); SSP = *[DATA]:2 ea0; }
 :MOV_SSP_zp L1 is L0=0xB5 ; L1 ; L2=0x7E { local ea0:2 = zext(L1:2); SSP = *[DATA]:2 ea0; }
+:MOV_SSP_SSP is L0=0xB5 ; L1=0x00 ; L2=0x7E { SSP = SSP; }
+:MOV_SSP_LRB is L0=0xB5 ; L1=0x02 ; L2=0x7E { SSP = LRB; }
+:MOV_SSP_PSW is L0=0xB5 ; L1=0x04 ; L2=0x7E { SSP = PSW; }
+:MOV_SSP_ACC is L0=0xB5 ; L1=0x06 ; L2=0x7E { SSP = A; }
 :MOV_SSP_DP is L0=0xB2 ; L1=0x7E { local ea0:2 = DP; SSP = *[DATA]:2 ea0; }
 :MOV_SSP_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x7E { local ea0:2 = (USP + sext(S1:2)); SSP = *[DATA]:2 ea0; }
 :MOV_SSP_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x7E { local ea0:2 = (W1 + X1); SSP = *[DATA]:2 ea0; }
@@ -1349,6 +1625,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_USP_LRB is L0=0xA4 ; L1=0x7B { USP = LRB; }
 :MOV_USP_off L1 is L0=0xB4 ; L1 ; L2=0x7B { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); USP = *[DATA]:2 ea0; }
 :MOV_USP_zp L1 is L0=0xB5 ; L1 ; L2=0x7B { local ea0:2 = zext(L1:2); USP = *[DATA]:2 ea0; }
+:MOV_USP_SSP is L0=0xB5 ; L1=0x00 ; L2=0x7B { USP = SSP; }
+:MOV_USP_LRB is L0=0xB5 ; L1=0x02 ; L2=0x7B { USP = LRB; }
+:MOV_USP_PSW is L0=0xB5 ; L1=0x04 ; L2=0x7B { USP = PSW; }
+:MOV_USP_ACC is L0=0xB5 ; L1=0x06 ; L2=0x7B { USP = A; }
 :MOV_USP_DP is L0=0xB2 ; L1=0x7B { local ea0:2 = DP; USP = *[DATA]:2 ea0; }
 :MOV_USP_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x7B { local ea0:2 = (USP + sext(S1:2)); USP = *[DATA]:2 ea0; }
 :MOV_USP_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x7B { local ea0:2 = (W1 + X1); USP = *[DATA]:2 ea0; }
@@ -1365,6 +1645,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_X1_LRB is L0=0xA4 ; L1=0x78 { X1 = LRB; }
 :MOV_X1_off L1 is L0=0xB4 ; L1 ; L2=0x78 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); X1 = *[DATA]:2 ea0; }
 :MOV_X1_zp L1 is L0=0xB5 ; L1 ; L2=0x78 { local ea0:2 = zext(L1:2); X1 = *[DATA]:2 ea0; }
+:MOV_X1_SSP is L0=0xB5 ; L1=0x00 ; L2=0x78 { X1 = SSP; }
+:MOV_X1_LRB is L0=0xB5 ; L1=0x02 ; L2=0x78 { X1 = LRB; }
+:MOV_X1_PSW is L0=0xB5 ; L1=0x04 ; L2=0x78 { X1 = PSW; }
+:MOV_X1_ACC is L0=0xB5 ; L1=0x06 ; L2=0x78 { X1 = A; }
 :MOV_X1_DP is L0=0xB2 ; L1=0x78 { local ea0:2 = DP; X1 = *[DATA]:2 ea0; }
 :MOV_X1_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x78 { local ea0:2 = (USP + sext(S1:2)); X1 = *[DATA]:2 ea0; }
 :MOV_X1_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x78 { local ea0:2 = (W1 + X1); X1 = *[DATA]:2 ea0; }
@@ -1381,6 +1665,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOV_X2_LRB is L0=0xA4 ; L1=0x79 { X2 = LRB; }
 :MOV_X2_off L1 is L0=0xB4 ; L1 ; L2=0x79 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); X2 = *[DATA]:2 ea0; }
 :MOV_X2_zp L1 is L0=0xB5 ; L1 ; L2=0x79 { local ea0:2 = zext(L1:2); X2 = *[DATA]:2 ea0; }
+:MOV_X2_SSP is L0=0xB5 ; L1=0x00 ; L2=0x79 { X2 = SSP; }
+:MOV_X2_LRB is L0=0xB5 ; L1=0x02 ; L2=0x79 { X2 = LRB; }
+:MOV_X2_PSW is L0=0xB5 ; L1=0x04 ; L2=0x79 { X2 = PSW; }
+:MOV_X2_ACC is L0=0xB5 ; L1=0x06 ; L2=0x79 { X2 = A; }
 :MOV_X2_DP is L0=0xB2 ; L1=0x79 { local ea0:2 = DP; X2 = *[DATA]:2 ea0; }
 :MOV_X2_usp_USP S1 is L0=0xB3 ; S1 ; L2=0x79 { local ea0:2 = (USP + sext(S1:2)); X2 = *[DATA]:2 ea0; }
 :MOV_X2_n_X1 W1 is L0=0xB0 ; W1 ; L2=0x79 { local ea0:2 = (W1 + X1); X2 = *[DATA]:2 ea0; }
@@ -1397,6 +1685,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_A_PSWL is L0=0xA3 ; L1=0x99 [ DD=0; globalset(inst_next,DD); ] { AL = PSWL; }
 :MOVB_A_off L1 is L0=0xC4 ; L1 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); AL = *[DATA]:1 ea0; }
 :MOVB_A_zp L1 is L0=0xC5 ; L1 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = zext(L1:2); AL = *[DATA]:1 ea0; }
+:MOVB_A_PSW is L0=0xC5 ; L1=0x04 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { AL = PSWL; }
+:MOVB_A_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { AL = PSWH; }
+:MOVB_A_ACC is L0=0xC5 ; L1=0x06 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { AL = AL; }
+:MOVB_A_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { AL = AH; }
 :MOVB_A_DP is L0=0xC2 ; L1=0x99 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = DP; AL = *[DATA]:1 ea0; }
 :MOVB_A_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (USP + sext(S1:2)); AL = *[DATA]:1 ea0; }
 :MOVB_A_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x99 [ DD=0; globalset(inst_next,DD); ] { local ea0:2 = (W1 + X1); AL = *[DATA]:1 ea0; }
@@ -1413,6 +1705,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_PSWL_A is L0=0xA3 ; L1=0x8A { PSWL = AL; }
 :MOVB_off_A L1 is L0=0xC4 ; L1 ; L2=0x8A { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = AL; }
 :MOVB_zp_A L1 is L0=0xC5 ; L1 ; L2=0x8A { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = AL; }
+:MOVB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0x8A { PSWL = AL; }
+:MOVB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0x8A { PSWH = AL; }
+:MOVB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0x8A { AL = AL; }
+:MOVB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0x8A { AH = AL; }
 :MOVB_DP_A is L0=0xC2 ; L1=0x8A { local ea0:2 = DP; *[DATA]:1 ea0 = AL; }
 :MOVB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0x8A { local ea0:2 = (USP + sext(S1:2)); *[DATA]:1 ea0 = AL; }
 :MOVB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0x8A { local ea0:2 = (W1 + X1); *[DATA]:1 ea0 = AL; }
@@ -1445,6 +1741,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_PSWL_imm L2 is L0=0xA3 ; L1=0x98 ; L2 { PSWL = L2; }
 :MOVB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0x98 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = L3; }
 :MOVB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0x98 ; L3 { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = L3; }
+:MOVB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0x98 ; L3 { PSWL = L3; }
+:MOVB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0x98 ; L3 { PSWH = L3; }
+:MOVB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0x98 ; L3 { AL = L3; }
+:MOVB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0x98 ; L3 { AH = L3; }
 :MOVB_DP_imm L2 is L0=0xC2 ; L1=0x98 ; L2 { local ea0:2 = DP; *[DATA]:1 ea0 = L2; }
 :MOVB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0x98 ; L3 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:1 ea0 = L3; }
 :MOVB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0x98 ; L3 { local ea0:2 = (W1 + X1); *[DATA]:1 ea0 = L3; }
@@ -1461,6 +1761,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_PSWH_PSWL is L0=0xA3 ; L1=0x89 { PSWH = PSWL; }
 :MOVB_PSWH_off L1 is L0=0xC4 ; L1 ; L2=0x89 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); PSWH = *[DATA]:1 ea0; }
 :MOVB_PSWH_zp L1 is L0=0xC5 ; L1 ; L2=0x89 { local ea0:2 = zext(L1:2); PSWH = *[DATA]:1 ea0; }
+:MOVB_PSWH_PSW is L0=0xC5 ; L1=0x04 ; L2=0x89 { PSWH = PSWL; }
+:MOVB_PSWH_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x89 { PSWH = PSWH; }
+:MOVB_PSWH_ACC is L0=0xC5 ; L1=0x06 ; L2=0x89 { PSWH = AL; }
+:MOVB_PSWH_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x89 { PSWH = AH; }
 :MOVB_PSWH_DP is L0=0xC2 ; L1=0x89 { local ea0:2 = DP; PSWH = *[DATA]:1 ea0; }
 :MOVB_PSWH_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x89 { local ea0:2 = (USP + sext(S1:2)); PSWH = *[DATA]:1 ea0; }
 :MOVB_PSWH_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x89 { local ea0:2 = (W1 + X1); PSWH = *[DATA]:1 ea0; }
@@ -1477,6 +1781,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_PSWL_PSWL is L0=0xA3 ; L1=0x88 { PSWL = PSWL; }
 :MOVB_PSWL_off L1 is L0=0xC4 ; L1 ; L2=0x88 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); PSWL = *[DATA]:1 ea0; }
 :MOVB_PSWL_zp L1 is L0=0xC5 ; L1 ; L2=0x88 { local ea0:2 = zext(L1:2); PSWL = *[DATA]:1 ea0; }
+:MOVB_PSWL_PSW is L0=0xC5 ; L1=0x04 ; L2=0x88 { PSWL = PSWL; }
+:MOVB_PSWL_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x88 { PSWL = PSWH; }
+:MOVB_PSWL_ACC is L0=0xC5 ; L1=0x06 ; L2=0x88 { PSWL = AL; }
+:MOVB_PSWL_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x88 { PSWL = AH; }
 :MOVB_PSWL_DP is L0=0xC2 ; L1=0x88 { local ea0:2 = DP; PSWL = *[DATA]:1 ea0; }
 :MOVB_PSWL_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x88 { local ea0:2 = (USP + sext(S1:2)); PSWL = *[DATA]:1 ea0; }
 :MOVB_PSWL_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x88 { local ea0:2 = (W1 + X1); PSWL = *[DATA]:1 ea0; }
@@ -1570,13 +1878,45 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :MOVB_r6_off L1 is L0=0xC4 ; L1 ; L2=0x4E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); r6 = *[DATA]:1 ea0; }
 :MOVB_r7_off L1 is L0=0xC4 ; L1 ; L2=0x4F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); r7 = *[DATA]:1 ea0; }
 :MOVB_r0_zp L1 is L0=0xC5 ; L1 ; L2=0x48 { local ea0:2 = zext(L1:2); r0 = *[DATA]:1 ea0; }
+:MOVB_r0_PSW is L0=0xC5 ; L1=0x04 ; L2=0x48 { r0 = PSWL; }
+:MOVB_r0_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x48 { r0 = PSWH; }
+:MOVB_r0_ACC is L0=0xC5 ; L1=0x06 ; L2=0x48 { r0 = AL; }
+:MOVB_r0_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x48 { r0 = AH; }
 :MOVB_r1_zp L1 is L0=0xC5 ; L1 ; L2=0x49 { local ea0:2 = zext(L1:2); r1 = *[DATA]:1 ea0; }
+:MOVB_r1_PSW is L0=0xC5 ; L1=0x04 ; L2=0x49 { r1 = PSWL; }
+:MOVB_r1_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x49 { r1 = PSWH; }
+:MOVB_r1_ACC is L0=0xC5 ; L1=0x06 ; L2=0x49 { r1 = AL; }
+:MOVB_r1_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x49 { r1 = AH; }
 :MOVB_r2_zp L1 is L0=0xC5 ; L1 ; L2=0x4A { local ea0:2 = zext(L1:2); r2 = *[DATA]:1 ea0; }
+:MOVB_r2_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4A { r2 = PSWL; }
+:MOVB_r2_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4A { r2 = PSWH; }
+:MOVB_r2_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4A { r2 = AL; }
+:MOVB_r2_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4A { r2 = AH; }
 :MOVB_r3_zp L1 is L0=0xC5 ; L1 ; L2=0x4B { local ea0:2 = zext(L1:2); r3 = *[DATA]:1 ea0; }
+:MOVB_r3_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4B { r3 = PSWL; }
+:MOVB_r3_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4B { r3 = PSWH; }
+:MOVB_r3_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4B { r3 = AL; }
+:MOVB_r3_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4B { r3 = AH; }
 :MOVB_r4_zp L1 is L0=0xC5 ; L1 ; L2=0x4C { local ea0:2 = zext(L1:2); r4 = *[DATA]:1 ea0; }
+:MOVB_r4_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4C { r4 = PSWL; }
+:MOVB_r4_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4C { r4 = PSWH; }
+:MOVB_r4_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4C { r4 = AL; }
+:MOVB_r4_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4C { r4 = AH; }
 :MOVB_r5_zp L1 is L0=0xC5 ; L1 ; L2=0x4D { local ea0:2 = zext(L1:2); r5 = *[DATA]:1 ea0; }
+:MOVB_r5_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4D { r5 = PSWL; }
+:MOVB_r5_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4D { r5 = PSWH; }
+:MOVB_r5_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4D { r5 = AL; }
+:MOVB_r5_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4D { r5 = AH; }
 :MOVB_r6_zp L1 is L0=0xC5 ; L1 ; L2=0x4E { local ea0:2 = zext(L1:2); r6 = *[DATA]:1 ea0; }
+:MOVB_r6_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4E { r6 = PSWL; }
+:MOVB_r6_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4E { r6 = PSWH; }
+:MOVB_r6_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4E { r6 = AL; }
+:MOVB_r6_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4E { r6 = AH; }
 :MOVB_r7_zp L1 is L0=0xC5 ; L1 ; L2=0x4F { local ea0:2 = zext(L1:2); r7 = *[DATA]:1 ea0; }
+:MOVB_r7_PSW is L0=0xC5 ; L1=0x04 ; L2=0x4F { r7 = PSWL; }
+:MOVB_r7_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x4F { r7 = PSWH; }
+:MOVB_r7_ACC is L0=0xC5 ; L1=0x06 ; L2=0x4F { r7 = AL; }
+:MOVB_r7_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x4F { r7 = AH; }
 :MOVB_r0_DP is L0=0xC2 ; L1=0x48 { local ea0:2 = DP; r0 = *[DATA]:1 ea0; }
 :MOVB_r1_DP is L0=0xC2 ; L1=0x49 { local ea0:2 = DP; r1 = *[DATA]:1 ea0; }
 :MOVB_r2_DP is L0=0xC2 ; L1=0x4A { local ea0:2 = DP; r2 = *[DATA]:1 ea0; }
@@ -1625,6 +1965,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :OR_A_LRB is DD=1 & L0=0xA4 ; L1=0xE2 { local _r:2 = A | LRB; A = _r; ZF = (_r == 0); }
 :OR_A_off L1 is DD=1 & L0=0xE7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = A | *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :OR_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xE2 { local ea0:2 = zext(L1:2); local _r:2 = A | *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
+:OR_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xE2 { local _r:2 = A | SSP; A = _r; ZF = (_r == 0); }
+:OR_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xE2 { local _r:2 = A | LRB; A = _r; ZF = (_r == 0); }
+:OR_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xE2 { local _r:2 = A | PSW; A = _r; ZF = (_r == 0); }
+:OR_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xE2 { local _r:2 = A | A; A = _r; ZF = (_r == 0); }
 :OR_A_DP is DD=1 & L0=0xB2 ; L1=0xE2 { local ea0:2 = DP; local _r:2 = A | *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :OR_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xE2 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = A | *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :OR_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xE2 { local ea0:2 = (W1 + X1); local _r:2 = A | *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
@@ -1641,6 +1985,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :OR_LRB_A is L0=0xA4 ; L1=0xE1 { local _r:2 = LRB | A; LRB = _r; ZF = (_r == 0); }
 :OR_off_A L1 is L0=0xB4 ; L1 ; L2=0xE1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 | A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_zp_A L1 is L0=0xB5 ; L1 ; L2=0xE1 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 | A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:OR_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xE1 { local _r:2 = SSP | A; SSP = _r; ZF = (_r == 0); }
+:OR_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xE1 { local _r:2 = LRB | A; LRB = _r; ZF = (_r == 0); }
+:OR_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xE1 { local _r:2 = PSW | A; PSW = _r; }
+:OR_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xE1 { local _r:2 = A | A; A = _r; ZF = (_r == 0); }
 :OR_DP_A is L0=0xB2 ; L1=0xE1 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 | A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xE1 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 | A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xE1 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 | A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -1673,6 +2021,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :OR_LRB_imm W2 is L0=0xA4 ; L1=0xE0 ; W2 { local _r:2 = LRB | W2; LRB = _r; ZF = (_r == 0); }
 :OR_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xE0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 | W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xE0 ; W3 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 | W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:OR_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xE0 ; W3 { local _r:2 = SSP | W3; SSP = _r; ZF = (_r == 0); }
+:OR_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xE0 ; W3 { local _r:2 = LRB | W3; LRB = _r; ZF = (_r == 0); }
+:OR_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xE0 ; W3 { local _r:2 = PSW | W3; PSW = _r; }
+:OR_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xE0 ; W3 { local _r:2 = A | W3; A = _r; ZF = (_r == 0); }
 :OR_DP_imm W2 is L0=0xB2 ; L1=0xE0 ; W2 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 | W2; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xE0 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 | W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :OR_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xE0 ; W3 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 | W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -1690,6 +2042,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ORB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xE2 { local _r:1 = AL | PSWL; AL = _r; ZF = (_r == 0); }
 :ORB_A_off L1 is DD=0 & L0=0xE7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = AL | *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ORB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xE2 { local ea0:2 = zext(L1:2); local _r:1 = AL | *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
+:ORB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xE2 { local _r:1 = AL | PSWL; AL = _r; ZF = (_r == 0); }
+:ORB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xE2 { local _r:1 = AL | PSWH; AL = _r; ZF = (_r == 0); }
+:ORB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xE2 { local _r:1 = AL | AL; AL = _r; ZF = (_r == 0); }
+:ORB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xE2 { local _r:1 = AL | AH; AL = _r; ZF = (_r == 0); }
 :ORB_A_DP is DD=0 & L0=0xC2 ; L1=0xE2 { local ea0:2 = DP; local _r:1 = AL | *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ORB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xE2 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = AL | *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :ORB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xE2 { local ea0:2 = (W1 + X1); local _r:1 = AL | *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
@@ -1706,6 +2062,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ORB_PSWL_A is L0=0xA3 ; L1=0xE1 { local _r:1 = PSWL | AL; PSWL = _r; ZF = (_r == 0); }
 :ORB_off_A L1 is L0=0xC4 ; L1 ; L2=0xE1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 | AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xE1 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 | AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ORB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xE1 { local _r:1 = PSWL | AL; PSWL = _r; ZF = (_r == 0); }
+:ORB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xE1 { local _r:1 = PSWH | AL; PSWH = _r; }
+:ORB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xE1 { local _r:1 = AL | AL; AL = _r; ZF = (_r == 0); }
+:ORB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xE1 { local _r:1 = AH | AL; AH = _r; ZF = (_r == 0); }
 :ORB_DP_A is L0=0xC2 ; L1=0xE1 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 | AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xE1 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 | AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xE1 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 | AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -1738,6 +2098,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ORB_PSWL_imm L2 is L0=0xA3 ; L1=0xE0 ; L2 { local _r:1 = PSWL | L2; PSWL = _r; ZF = (_r == 0); }
 :ORB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xE0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 | L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xE0 ; L3 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 | L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:ORB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xE0 ; L3 { local _r:1 = PSWL | L3; PSWL = _r; ZF = (_r == 0); }
+:ORB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xE0 ; L3 { local _r:1 = PSWH | L3; PSWH = _r; }
+:ORB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xE0 ; L3 { local _r:1 = AL | L3; AL = _r; ZF = (_r == 0); }
+:ORB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xE0 ; L3 { local _r:1 = AH | L3; AH = _r; ZF = (_r == 0); }
 :ORB_DP_imm L2 is L0=0xC2 ; L1=0xE0 ; L2 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 | L2; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xE0 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 | L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :ORB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xE0 ; L3 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 | L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -1836,13 +2200,45 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :RB_off_6 L1 is L0=0xC4 ; L1 ; L2=0x0E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); ZF = ((*[DATA]:1 ea0 >> 6) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xbf; }
 :RB_off_7 L1 is L0=0xC4 ; L1 ; L2=0x0F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); ZF = ((*[DATA]:1 ea0 >> 7) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0x7f; }
 :RB_zp_0 L1 is L0=0xC5 ; L1 ; L2=0x08 { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 0) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfe; }
+:RB_PSW_0 is L0=0xC5 ; L1=0x04 ; L2=0x08 { ZF = ((PSWL >> 0) & 1) == 0; PSWL = PSWL & 0xfe; }
+:RB_PSWH_0 is L0=0xC5 ; L1=0x05 ; L2=0x08 { ZF = ((PSWH >> 0) & 1) == 0; PSWH = PSWH & 0xfe; }
+:RB_ACC_0 is L0=0xC5 ; L1=0x06 ; L2=0x08 { ZF = ((AL >> 0) & 1) == 0; AL = AL & 0xfe; }
+:RB_ACCH_0 is L0=0xC5 ; L1=0x07 ; L2=0x08 { ZF = ((AH >> 0) & 1) == 0; AH = AH & 0xfe; }
 :RB_zp_1 L1 is L0=0xC5 ; L1 ; L2=0x09 { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 1) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfd; }
+:RB_PSW_1 is L0=0xC5 ; L1=0x04 ; L2=0x09 { ZF = ((PSWL >> 1) & 1) == 0; PSWL = PSWL & 0xfd; }
+:RB_PSWH_1 is L0=0xC5 ; L1=0x05 ; L2=0x09 { ZF = ((PSWH >> 1) & 1) == 0; PSWH = PSWH & 0xfd; }
+:RB_ACC_1 is L0=0xC5 ; L1=0x06 ; L2=0x09 { ZF = ((AL >> 1) & 1) == 0; AL = AL & 0xfd; }
+:RB_ACCH_1 is L0=0xC5 ; L1=0x07 ; L2=0x09 { ZF = ((AH >> 1) & 1) == 0; AH = AH & 0xfd; }
 :RB_zp_2 L1 is L0=0xC5 ; L1 ; L2=0x0A { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 2) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfb; }
+:RB_PSW_2 is L0=0xC5 ; L1=0x04 ; L2=0x0A { ZF = ((PSWL >> 2) & 1) == 0; PSWL = PSWL & 0xfb; }
+:RB_PSWH_2 is L0=0xC5 ; L1=0x05 ; L2=0x0A { ZF = ((PSWH >> 2) & 1) == 0; PSWH = PSWH & 0xfb; }
+:RB_ACC_2 is L0=0xC5 ; L1=0x06 ; L2=0x0A { ZF = ((AL >> 2) & 1) == 0; AL = AL & 0xfb; }
+:RB_ACCH_2 is L0=0xC5 ; L1=0x07 ; L2=0x0A { ZF = ((AH >> 2) & 1) == 0; AH = AH & 0xfb; }
 :RB_zp_3 L1 is L0=0xC5 ; L1 ; L2=0x0B { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 3) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xf7; }
+:RB_PSW_3 is L0=0xC5 ; L1=0x04 ; L2=0x0B { ZF = ((PSWL >> 3) & 1) == 0; PSWL = PSWL & 0xf7; }
+:RB_PSWH_3 is L0=0xC5 ; L1=0x05 ; L2=0x0B { ZF = ((PSWH >> 3) & 1) == 0; PSWH = PSWH & 0xf7; }
+:RB_ACC_3 is L0=0xC5 ; L1=0x06 ; L2=0x0B { ZF = ((AL >> 3) & 1) == 0; AL = AL & 0xf7; }
+:RB_ACCH_3 is L0=0xC5 ; L1=0x07 ; L2=0x0B { ZF = ((AH >> 3) & 1) == 0; AH = AH & 0xf7; }
 :RB_zp_4 L1 is L0=0xC5 ; L1 ; L2=0x0C { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 4) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xef; }
+:RB_PSW_4 is L0=0xC5 ; L1=0x04 ; L2=0x0C { ZF = ((PSWL >> 4) & 1) == 0; PSWL = PSWL & 0xef; }
+:RB_PSWH_4 is L0=0xC5 ; L1=0x05 ; L2=0x0C { ZF = ((PSWH >> 4) & 1) == 0; PSWH = PSWH & 0xef; }
+:RB_ACC_4 is L0=0xC5 ; L1=0x06 ; L2=0x0C { ZF = ((AL >> 4) & 1) == 0; AL = AL & 0xef; }
+:RB_ACCH_4 is L0=0xC5 ; L1=0x07 ; L2=0x0C { ZF = ((AH >> 4) & 1) == 0; AH = AH & 0xef; }
 :RB_zp_5 L1 is L0=0xC5 ; L1 ; L2=0x0D { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 5) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xdf; }
+:RB_PSW_5 is L0=0xC5 ; L1=0x04 ; L2=0x0D { ZF = ((PSWL >> 5) & 1) == 0; PSWL = PSWL & 0xdf; }
+:RB_PSWH_5 is L0=0xC5 ; L1=0x05 ; L2=0x0D { ZF = ((PSWH >> 5) & 1) == 0; PSWH = PSWH & 0xdf; }
+:RB_ACC_5 is L0=0xC5 ; L1=0x06 ; L2=0x0D { ZF = ((AL >> 5) & 1) == 0; AL = AL & 0xdf; }
+:RB_ACCH_5 is L0=0xC5 ; L1=0x07 ; L2=0x0D { ZF = ((AH >> 5) & 1) == 0; AH = AH & 0xdf; }
 :RB_zp_6 L1 is L0=0xC5 ; L1 ; L2=0x0E { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 6) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xbf; }
+:RB_PSW_6 is L0=0xC5 ; L1=0x04 ; L2=0x0E { ZF = ((PSWL >> 6) & 1) == 0; PSWL = PSWL & 0xbf; }
+:RB_PSWH_6 is L0=0xC5 ; L1=0x05 ; L2=0x0E { ZF = ((PSWH >> 6) & 1) == 0; PSWH = PSWH & 0xbf; }
+:RB_ACC_6 is L0=0xC5 ; L1=0x06 ; L2=0x0E { ZF = ((AL >> 6) & 1) == 0; AL = AL & 0xbf; }
+:RB_ACCH_6 is L0=0xC5 ; L1=0x07 ; L2=0x0E { ZF = ((AH >> 6) & 1) == 0; AH = AH & 0xbf; }
 :RB_zp_7 L1 is L0=0xC5 ; L1 ; L2=0x0F { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 7) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0x7f; }
+:RB_PSW_7 is L0=0xC5 ; L1=0x04 ; L2=0x0F { ZF = ((PSWL >> 7) & 1) == 0; PSWL = PSWL & 0x7f; }
+:RB_PSWH_7 is L0=0xC5 ; L1=0x05 ; L2=0x0F { ZF = ((PSWH >> 7) & 1) == 0; PSWH = PSWH & 0x7f; }
+:RB_ACC_7 is L0=0xC5 ; L1=0x06 ; L2=0x0F { ZF = ((AL >> 7) & 1) == 0; AL = AL & 0x7f; }
+:RB_ACCH_7 is L0=0xC5 ; L1=0x07 ; L2=0x0F { ZF = ((AH >> 7) & 1) == 0; AH = AH & 0x7f; }
 :RB_DP_0 is L0=0xC2 ; L1=0x08 { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 0) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfe; }
 :RB_DP_1 is L0=0xC2 ; L1=0x09 { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 1) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfd; }
 :RB_DP_2 is L0=0xC2 ; L1=0x0A { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 2) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & 0xfb; }
@@ -1887,6 +2283,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :RBR_PSWL is L0=0xA3 ; L1=0x12 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; PSWL = PSWL & ~_m; }
 :RBR_off L1 is L0=0xC4 ; L1 ; L2=0x12 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & ~_m; }
 :RBR_zp L1 is L0=0xC5 ; L1 ; L2=0x12 { local ea0:2 = zext(L1:2); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & ~_m; }
+:RBR_PSW is L0=0xC5 ; L1=0x04 ; L2=0x12 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; PSWL = PSWL & ~_m; }
+:RBR_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x12 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWH & _m) == 0; PSWH = PSWH & ~_m; }
+:RBR_ACC is L0=0xC5 ; L1=0x06 ; L2=0x12 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AL & _m) == 0; AL = AL & ~_m; }
+:RBR_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x12 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AH & _m) == 0; AH = AH & ~_m; }
 :RBR_DP is L0=0xC2 ; L1=0x12 { local ea0:2 = DP; local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & ~_m; }
 :RBR_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x12 { local ea0:2 = (USP + sext(S1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & ~_m; }
 :RBR_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x12 { local ea0:2 = (W1 + X1); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 & ~_m; }
@@ -1905,6 +2305,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ROL_LRB is L0=0xA4 ; L1=0xB7 { local _ci:2 = zext(CF); local _c:1 = ((LRB >> 15) & 1) != 0; local _r:2 = (LRB << 1) | _ci; CF = _c; LRB = _r; }
 :ROL_off L1 is L0=0xB4 ; L1 ; L2=0xB7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:2 = zext(CF); local _c:1 = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = (*[DATA]:2 ea0 << 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROL_zp L1 is L0=0xB5 ; L1 ; L2=0xB7 { local ea0:2 = zext(L1:2); local _ci:2 = zext(CF); local _c:1 = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = (*[DATA]:2 ea0 << 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
+:ROL_SSP is L0=0xB5 ; L1=0x00 ; L2=0xB7 { local _ci:2 = zext(CF); local _c:1 = ((SSP >> 15) & 1) != 0; local _r:2 = (SSP << 1) | _ci; CF = _c; SSP = _r; }
+:ROL_LRB is L0=0xB5 ; L1=0x02 ; L2=0xB7 { local _ci:2 = zext(CF); local _c:1 = ((LRB >> 15) & 1) != 0; local _r:2 = (LRB << 1) | _ci; CF = _c; LRB = _r; }
+:ROL_PSW is L0=0xB5 ; L1=0x04 ; L2=0xB7 { local _ci:2 = zext(CF); local _c:1 = ((PSW >> 15) & 1) != 0; local _r:2 = (PSW << 1) | _ci; CF = _c; PSW = _r; }
+:ROL_ACC is L0=0xB5 ; L1=0x06 ; L2=0xB7 { local _ci:2 = zext(CF); local _c:1 = ((A >> 15) & 1) != 0; local _r:2 = (A << 1) | _ci; CF = _c; A = _r; }
 :ROL_DP is L0=0xB2 ; L1=0xB7 { local ea0:2 = DP; local _ci:2 = zext(CF); local _c:1 = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = (*[DATA]:2 ea0 << 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROL_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xB7 { local ea0:2 = (USP + sext(S1:2)); local _ci:2 = zext(CF); local _c:1 = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = (*[DATA]:2 ea0 << 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROL_n_X1 W1 is L0=0xB0 ; W1 ; L2=0xB7 { local ea0:2 = (W1 + X1); local _ci:2 = zext(CF); local _c:1 = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = (*[DATA]:2 ea0 << 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
@@ -1922,6 +2326,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ROLB_PSWL is L0=0xA3 ; L1=0xB7 { local _ci:1 = CF; local _c:1 = ((PSWL >> 7) & 1) != 0; local _r:1 = (PSWL << 1) | _ci; CF = _c; PSWL = _r; }
 :ROLB_off L1 is L0=0xC4 ; L1 ; L2=0xB7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:1 = CF; local _c:1 = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = (*[DATA]:1 ea0 << 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :ROLB_zp L1 is L0=0xC5 ; L1 ; L2=0xB7 { local ea0:2 = zext(L1:2); local _ci:1 = CF; local _c:1 = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = (*[DATA]:1 ea0 << 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
+:ROLB_PSW is L0=0xC5 ; L1=0x04 ; L2=0xB7 { local _ci:1 = CF; local _c:1 = ((PSWL >> 7) & 1) != 0; local _r:1 = (PSWL << 1) | _ci; CF = _c; PSWL = _r; }
+:ROLB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0xB7 { local _ci:1 = CF; local _c:1 = ((PSWH >> 7) & 1) != 0; local _r:1 = (PSWH << 1) | _ci; CF = _c; PSWH = _r; }
+:ROLB_ACC is L0=0xC5 ; L1=0x06 ; L2=0xB7 { local _ci:1 = CF; local _c:1 = ((AL >> 7) & 1) != 0; local _r:1 = (AL << 1) | _ci; CF = _c; AL = _r; }
+:ROLB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0xB7 { local _ci:1 = CF; local _c:1 = ((AH >> 7) & 1) != 0; local _r:1 = (AH << 1) | _ci; CF = _c; AH = _r; }
 :ROLB_DP is L0=0xC2 ; L1=0xB7 { local ea0:2 = DP; local _ci:1 = CF; local _c:1 = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = (*[DATA]:1 ea0 << 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :ROLB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0xB7 { local ea0:2 = (USP + sext(S1:2)); local _ci:1 = CF; local _c:1 = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = (*[DATA]:1 ea0 << 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :ROLB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0xB7 { local ea0:2 = (W1 + X1); local _ci:1 = CF; local _c:1 = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = (*[DATA]:1 ea0 << 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
@@ -1939,6 +2347,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ROR_LRB is L0=0xA4 ; L1=0xC7 { local _ci:2 = zext(CF) << 15; local _c:1 = (LRB & 1) != 0; local _r:2 = (LRB >> 1) | _ci; CF = _c; LRB = _r; }
 :ROR_off L1 is L0=0xB4 ; L1 ; L2=0xC7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:2 = zext(CF) << 15; local _c:1 = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = (*[DATA]:2 ea0 >> 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROR_zp L1 is L0=0xB5 ; L1 ; L2=0xC7 { local ea0:2 = zext(L1:2); local _ci:2 = zext(CF) << 15; local _c:1 = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = (*[DATA]:2 ea0 >> 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
+:ROR_SSP is L0=0xB5 ; L1=0x00 ; L2=0xC7 { local _ci:2 = zext(CF) << 15; local _c:1 = (SSP & 1) != 0; local _r:2 = (SSP >> 1) | _ci; CF = _c; SSP = _r; }
+:ROR_LRB is L0=0xB5 ; L1=0x02 ; L2=0xC7 { local _ci:2 = zext(CF) << 15; local _c:1 = (LRB & 1) != 0; local _r:2 = (LRB >> 1) | _ci; CF = _c; LRB = _r; }
+:ROR_PSW is L0=0xB5 ; L1=0x04 ; L2=0xC7 { local _ci:2 = zext(CF) << 15; local _c:1 = (PSW & 1) != 0; local _r:2 = (PSW >> 1) | _ci; CF = _c; PSW = _r; }
+:ROR_ACC is L0=0xB5 ; L1=0x06 ; L2=0xC7 { local _ci:2 = zext(CF) << 15; local _c:1 = (A & 1) != 0; local _r:2 = (A >> 1) | _ci; CF = _c; A = _r; }
 :ROR_DP is L0=0xB2 ; L1=0xC7 { local ea0:2 = DP; local _ci:2 = zext(CF) << 15; local _c:1 = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = (*[DATA]:2 ea0 >> 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROR_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xC7 { local ea0:2 = (USP + sext(S1:2)); local _ci:2 = zext(CF) << 15; local _c:1 = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = (*[DATA]:2 ea0 >> 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
 :ROR_n_X1 W1 is L0=0xB0 ; W1 ; L2=0xC7 { local ea0:2 = (W1 + X1); local _ci:2 = zext(CF) << 15; local _c:1 = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = (*[DATA]:2 ea0 >> 1) | _ci; CF = _c; *[DATA]:2 ea0 = _r; }
@@ -1956,6 +2368,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :RORB_PSWL is L0=0xA3 ; L1=0xC7 { local _ci:1 = CF << 7; local _c:1 = (PSWL & 1) != 0; local _r:1 = (PSWL >> 1) | _ci; CF = _c; PSWL = _r; }
 :RORB_off L1 is L0=0xC4 ; L1 ; L2=0xC7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _ci:1 = CF << 7; local _c:1 = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = (*[DATA]:1 ea0 >> 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :RORB_zp L1 is L0=0xC5 ; L1 ; L2=0xC7 { local ea0:2 = zext(L1:2); local _ci:1 = CF << 7; local _c:1 = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = (*[DATA]:1 ea0 >> 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
+:RORB_PSW is L0=0xC5 ; L1=0x04 ; L2=0xC7 { local _ci:1 = CF << 7; local _c:1 = (PSWL & 1) != 0; local _r:1 = (PSWL >> 1) | _ci; CF = _c; PSWL = _r; }
+:RORB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0xC7 { local _ci:1 = CF << 7; local _c:1 = (PSWH & 1) != 0; local _r:1 = (PSWH >> 1) | _ci; CF = _c; PSWH = _r; }
+:RORB_ACC is L0=0xC5 ; L1=0x06 ; L2=0xC7 { local _ci:1 = CF << 7; local _c:1 = (AL & 1) != 0; local _r:1 = (AL >> 1) | _ci; CF = _c; AL = _r; }
+:RORB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0xC7 { local _ci:1 = CF << 7; local _c:1 = (AH & 1) != 0; local _r:1 = (AH >> 1) | _ci; CF = _c; AH = _r; }
 :RORB_DP is L0=0xC2 ; L1=0xC7 { local ea0:2 = DP; local _ci:1 = CF << 7; local _c:1 = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = (*[DATA]:1 ea0 >> 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :RORB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0xC7 { local ea0:2 = (USP + sext(S1:2)); local _ci:1 = CF << 7; local _c:1 = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = (*[DATA]:1 ea0 >> 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
 :RORB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0xC7 { local ea0:2 = (W1 + X1); local _ci:1 = CF << 7; local _c:1 = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = (*[DATA]:1 ea0 >> 1) | _ci; CF = _c; *[DATA]:1 ea0 = _r; }
@@ -2051,13 +2467,45 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SB_off_6 L1 is L0=0xC4 ; L1 ; L2=0x1E { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); ZF = ((*[DATA]:1 ea0 >> 6) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x40; }
 :SB_off_7 L1 is L0=0xC4 ; L1 ; L2=0x1F { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); ZF = ((*[DATA]:1 ea0 >> 7) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x80; }
 :SB_zp_0 L1 is L0=0xC5 ; L1 ; L2=0x18 { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 0) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x1; }
+:SB_PSW_0 is L0=0xC5 ; L1=0x04 ; L2=0x18 { ZF = ((PSWL >> 0) & 1) == 0; PSWL = PSWL | 0x1; }
+:SB_PSWH_0 is L0=0xC5 ; L1=0x05 ; L2=0x18 { ZF = ((PSWH >> 0) & 1) == 0; PSWH = PSWH | 0x1; }
+:SB_ACC_0 is L0=0xC5 ; L1=0x06 ; L2=0x18 { ZF = ((AL >> 0) & 1) == 0; AL = AL | 0x1; }
+:SB_ACCH_0 is L0=0xC5 ; L1=0x07 ; L2=0x18 { ZF = ((AH >> 0) & 1) == 0; AH = AH | 0x1; }
 :SB_zp_1 L1 is L0=0xC5 ; L1 ; L2=0x19 { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 1) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x2; }
+:SB_PSW_1 is L0=0xC5 ; L1=0x04 ; L2=0x19 { ZF = ((PSWL >> 1) & 1) == 0; PSWL = PSWL | 0x2; }
+:SB_PSWH_1 is L0=0xC5 ; L1=0x05 ; L2=0x19 { ZF = ((PSWH >> 1) & 1) == 0; PSWH = PSWH | 0x2; }
+:SB_ACC_1 is L0=0xC5 ; L1=0x06 ; L2=0x19 { ZF = ((AL >> 1) & 1) == 0; AL = AL | 0x2; }
+:SB_ACCH_1 is L0=0xC5 ; L1=0x07 ; L2=0x19 { ZF = ((AH >> 1) & 1) == 0; AH = AH | 0x2; }
 :SB_zp_2 L1 is L0=0xC5 ; L1 ; L2=0x1A { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 2) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x4; }
+:SB_PSW_2 is L0=0xC5 ; L1=0x04 ; L2=0x1A { ZF = ((PSWL >> 2) & 1) == 0; PSWL = PSWL | 0x4; }
+:SB_PSWH_2 is L0=0xC5 ; L1=0x05 ; L2=0x1A { ZF = ((PSWH >> 2) & 1) == 0; PSWH = PSWH | 0x4; }
+:SB_ACC_2 is L0=0xC5 ; L1=0x06 ; L2=0x1A { ZF = ((AL >> 2) & 1) == 0; AL = AL | 0x4; }
+:SB_ACCH_2 is L0=0xC5 ; L1=0x07 ; L2=0x1A { ZF = ((AH >> 2) & 1) == 0; AH = AH | 0x4; }
 :SB_zp_3 L1 is L0=0xC5 ; L1 ; L2=0x1B { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 3) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x8; }
+:SB_PSW_3 is L0=0xC5 ; L1=0x04 ; L2=0x1B { ZF = ((PSWL >> 3) & 1) == 0; PSWL = PSWL | 0x8; }
+:SB_PSWH_3 is L0=0xC5 ; L1=0x05 ; L2=0x1B { ZF = ((PSWH >> 3) & 1) == 0; PSWH = PSWH | 0x8; }
+:SB_ACC_3 is L0=0xC5 ; L1=0x06 ; L2=0x1B { ZF = ((AL >> 3) & 1) == 0; AL = AL | 0x8; }
+:SB_ACCH_3 is L0=0xC5 ; L1=0x07 ; L2=0x1B { ZF = ((AH >> 3) & 1) == 0; AH = AH | 0x8; }
 :SB_zp_4 L1 is L0=0xC5 ; L1 ; L2=0x1C { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 4) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x10; }
+:SB_PSW_4 is L0=0xC5 ; L1=0x04 ; L2=0x1C { ZF = ((PSWL >> 4) & 1) == 0; PSWL = PSWL | 0x10; }
+:SB_PSWH_4 is L0=0xC5 ; L1=0x05 ; L2=0x1C { ZF = ((PSWH >> 4) & 1) == 0; PSWH = PSWH | 0x10; }
+:SB_ACC_4 is L0=0xC5 ; L1=0x06 ; L2=0x1C { ZF = ((AL >> 4) & 1) == 0; AL = AL | 0x10; }
+:SB_ACCH_4 is L0=0xC5 ; L1=0x07 ; L2=0x1C { ZF = ((AH >> 4) & 1) == 0; AH = AH | 0x10; }
 :SB_zp_5 L1 is L0=0xC5 ; L1 ; L2=0x1D { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 5) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x20; }
+:SB_PSW_5 is L0=0xC5 ; L1=0x04 ; L2=0x1D { ZF = ((PSWL >> 5) & 1) == 0; PSWL = PSWL | 0x20; }
+:SB_PSWH_5 is L0=0xC5 ; L1=0x05 ; L2=0x1D { ZF = ((PSWH >> 5) & 1) == 0; PSWH = PSWH | 0x20; }
+:SB_ACC_5 is L0=0xC5 ; L1=0x06 ; L2=0x1D { ZF = ((AL >> 5) & 1) == 0; AL = AL | 0x20; }
+:SB_ACCH_5 is L0=0xC5 ; L1=0x07 ; L2=0x1D { ZF = ((AH >> 5) & 1) == 0; AH = AH | 0x20; }
 :SB_zp_6 L1 is L0=0xC5 ; L1 ; L2=0x1E { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 6) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x40; }
+:SB_PSW_6 is L0=0xC5 ; L1=0x04 ; L2=0x1E { ZF = ((PSWL >> 6) & 1) == 0; PSWL = PSWL | 0x40; }
+:SB_PSWH_6 is L0=0xC5 ; L1=0x05 ; L2=0x1E { ZF = ((PSWH >> 6) & 1) == 0; PSWH = PSWH | 0x40; }
+:SB_ACC_6 is L0=0xC5 ; L1=0x06 ; L2=0x1E { ZF = ((AL >> 6) & 1) == 0; AL = AL | 0x40; }
+:SB_ACCH_6 is L0=0xC5 ; L1=0x07 ; L2=0x1E { ZF = ((AH >> 6) & 1) == 0; AH = AH | 0x40; }
 :SB_zp_7 L1 is L0=0xC5 ; L1 ; L2=0x1F { local ea0:2 = zext(L1:2); ZF = ((*[DATA]:1 ea0 >> 7) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x80; }
+:SB_PSW_7 is L0=0xC5 ; L1=0x04 ; L2=0x1F { ZF = ((PSWL >> 7) & 1) == 0; PSWL = PSWL | 0x80; }
+:SB_PSWH_7 is L0=0xC5 ; L1=0x05 ; L2=0x1F { ZF = ((PSWH >> 7) & 1) == 0; PSWH = PSWH | 0x80; }
+:SB_ACC_7 is L0=0xC5 ; L1=0x06 ; L2=0x1F { ZF = ((AL >> 7) & 1) == 0; AL = AL | 0x80; }
+:SB_ACCH_7 is L0=0xC5 ; L1=0x07 ; L2=0x1F { ZF = ((AH >> 7) & 1) == 0; AH = AH | 0x80; }
 :SB_DP_0 is L0=0xC2 ; L1=0x18 { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 0) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x1; }
 :SB_DP_1 is L0=0xC2 ; L1=0x19 { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 1) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x2; }
 :SB_DP_2 is L0=0xC2 ; L1=0x1A { local ea0:2 = DP; ZF = ((*[DATA]:1 ea0 >> 2) & 1) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | 0x4; }
@@ -2103,6 +2551,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBC_A_LRB is DD=1 & L0=0xA4 ; L1=0xB2 { local _bin:2 = zext(CF); local _r:2 = A - LRB - _bin; CF = (A < LRB) | ((A == LRB) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_A_off L1 is DD=1 & L0=0xB7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:2 = zext(CF); local _r:2 = A - *[DATA]:2 ea0 - _bin; CF = (A < *[DATA]:2 ea0) | ((A == *[DATA]:2 ea0) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xB2 { local ea0:2 = zext(L1:2); local _bin:2 = zext(CF); local _r:2 = A - *[DATA]:2 ea0 - _bin; CF = (A < *[DATA]:2 ea0) | ((A == *[DATA]:2 ea0) & (CF != 0)); A = _r; ZF = (_r == 0); }
+:SBC_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xB2 { local _bin:2 = zext(CF); local _r:2 = A - SSP - _bin; CF = (A < SSP) | ((A == SSP) & (CF != 0)); A = _r; ZF = (_r == 0); }
+:SBC_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xB2 { local _bin:2 = zext(CF); local _r:2 = A - LRB - _bin; CF = (A < LRB) | ((A == LRB) & (CF != 0)); A = _r; ZF = (_r == 0); }
+:SBC_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xB2 { local _bin:2 = zext(CF); local _r:2 = A - PSW - _bin; CF = (A < PSW) | ((A == PSW) & (CF != 0)); A = _r; ZF = (_r == 0); }
+:SBC_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xB2 { local _bin:2 = zext(CF); local _r:2 = A - A - _bin; CF = (A < A) | ((A == A) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_A_DP is DD=1 & L0=0xB2 ; L1=0xB2 { local ea0:2 = DP; local _bin:2 = zext(CF); local _r:2 = A - *[DATA]:2 ea0 - _bin; CF = (A < *[DATA]:2 ea0) | ((A == *[DATA]:2 ea0) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xB2 { local ea0:2 = (USP + sext(S1:2)); local _bin:2 = zext(CF); local _r:2 = A - *[DATA]:2 ea0 - _bin; CF = (A < *[DATA]:2 ea0) | ((A == *[DATA]:2 ea0) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xB2 { local ea0:2 = (W1 + X1); local _bin:2 = zext(CF); local _r:2 = A - *[DATA]:2 ea0 - _bin; CF = (A < *[DATA]:2 ea0) | ((A == *[DATA]:2 ea0) & (CF != 0)); A = _r; ZF = (_r == 0); }
@@ -2119,6 +2571,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBC_LRB_A is L0=0xA4 ; L1=0xB1 { local _bin:2 = zext(CF); local _r:2 = LRB - A - _bin; CF = (LRB < A) | ((LRB == A) & (CF != 0)); LRB = _r; ZF = (_r == 0); }
 :SBC_off_A L1 is L0=0xB4 ; L1 ; L2=0xB1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - A - _bin; CF = (*[DATA]:2 ea0 < A) | ((*[DATA]:2 ea0 == A) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_zp_A L1 is L0=0xB5 ; L1 ; L2=0xB1 { local ea0:2 = zext(L1:2); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - A - _bin; CF = (*[DATA]:2 ea0 < A) | ((*[DATA]:2 ea0 == A) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:SBC_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xB1 { local _bin:2 = zext(CF); local _r:2 = SSP - A - _bin; CF = (SSP < A) | ((SSP == A) & (CF != 0)); SSP = _r; ZF = (_r == 0); }
+:SBC_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xB1 { local _bin:2 = zext(CF); local _r:2 = LRB - A - _bin; CF = (LRB < A) | ((LRB == A) & (CF != 0)); LRB = _r; ZF = (_r == 0); }
+:SBC_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xB1 { local _bin:2 = zext(CF); local _r:2 = PSW - A - _bin; CF = (PSW < A) | ((PSW == A) & (CF != 0)); PSW = _r; ZF = (_r == 0); }
+:SBC_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xB1 { local _bin:2 = zext(CF); local _r:2 = A - A - _bin; CF = (A < A) | ((A == A) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_DP_A is L0=0xB2 ; L1=0xB1 { local ea0:2 = DP; local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - A - _bin; CF = (*[DATA]:2 ea0 < A) | ((*[DATA]:2 ea0 == A) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xB1 { local ea0:2 = (USP + sext(S1:2)); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - A - _bin; CF = (*[DATA]:2 ea0 < A) | ((*[DATA]:2 ea0 == A) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xB1 { local ea0:2 = (W1 + X1); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - A - _bin; CF = (*[DATA]:2 ea0 < A) | ((*[DATA]:2 ea0 == A) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2151,6 +2607,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBC_LRB_imm W2 is L0=0xA4 ; L1=0xB0 ; W2 { local _bin:2 = zext(CF); local _r:2 = LRB - W2 - _bin; CF = (LRB < W2) | ((LRB == W2) & (CF != 0)); LRB = _r; ZF = (_r == 0); }
 :SBC_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xB0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - W3 - _bin; CF = (*[DATA]:2 ea0 < W3) | ((*[DATA]:2 ea0 == W3) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xB0 ; W3 { local ea0:2 = zext(L1:2); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - W3 - _bin; CF = (*[DATA]:2 ea0 < W3) | ((*[DATA]:2 ea0 == W3) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:SBC_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xB0 ; W3 { local _bin:2 = zext(CF); local _r:2 = SSP - W3 - _bin; CF = (SSP < W3) | ((SSP == W3) & (CF != 0)); SSP = _r; ZF = (_r == 0); }
+:SBC_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xB0 ; W3 { local _bin:2 = zext(CF); local _r:2 = LRB - W3 - _bin; CF = (LRB < W3) | ((LRB == W3) & (CF != 0)); LRB = _r; ZF = (_r == 0); }
+:SBC_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xB0 ; W3 { local _bin:2 = zext(CF); local _r:2 = PSW - W3 - _bin; CF = (PSW < W3) | ((PSW == W3) & (CF != 0)); PSW = _r; ZF = (_r == 0); }
+:SBC_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xB0 ; W3 { local _bin:2 = zext(CF); local _r:2 = A - W3 - _bin; CF = (A < W3) | ((A == W3) & (CF != 0)); A = _r; ZF = (_r == 0); }
 :SBC_DP_imm W2 is L0=0xB2 ; L1=0xB0 ; W2 { local ea0:2 = DP; local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - W2 - _bin; CF = (*[DATA]:2 ea0 < W2) | ((*[DATA]:2 ea0 == W2) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xB0 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - W3 - _bin; CF = (*[DATA]:2 ea0 < W3) | ((*[DATA]:2 ea0 == W3) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SBC_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xB0 ; W3 { local ea0:2 = (W1 + X1); local _bin:2 = zext(CF); local _r:2 = *[DATA]:2 ea0 - W3 - _bin; CF = (*[DATA]:2 ea0 < W3) | ((*[DATA]:2 ea0 == W3) & (CF != 0)); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2168,6 +2628,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBCB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xB2 { local _bin:1 = CF; local _r:1 = AL - PSWL - _bin; CF = (AL < PSWL) | ((AL == PSWL) & (CF != 0)); HC = (AL & 0xf) < (PSWL & 0xf) + CF; AL = _r; ZF = (_r == 0); }
 :SBCB_A_off L1 is DD=0 & L0=0xB7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:1 = CF; local _r:1 = AL - *[DATA]:1 ea0 - _bin; CF = (AL < *[DATA]:1 ea0) | ((AL == *[DATA]:1 ea0) & (CF != 0)); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
 :SBCB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xB2 { local ea0:2 = zext(L1:2); local _bin:1 = CF; local _r:1 = AL - *[DATA]:1 ea0 - _bin; CF = (AL < *[DATA]:1 ea0) | ((AL == *[DATA]:1 ea0) & (CF != 0)); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xB2 { local _bin:1 = CF; local _r:1 = AL - PSWL - _bin; CF = (AL < PSWL) | ((AL == PSWL) & (CF != 0)); HC = (AL & 0xf) < (PSWL & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xB2 { local _bin:1 = CF; local _r:1 = AL - PSWH - _bin; CF = (AL < PSWH) | ((AL == PSWH) & (CF != 0)); HC = (AL & 0xf) < (PSWH & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xB2 { local _bin:1 = CF; local _r:1 = AL - AL - _bin; CF = (AL < AL) | ((AL == AL) & (CF != 0)); HC = (AL & 0xf) < (AL & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xB2 { local _bin:1 = CF; local _r:1 = AL - AH - _bin; CF = (AL < AH) | ((AL == AH) & (CF != 0)); HC = (AL & 0xf) < (AH & 0xf) + CF; AL = _r; ZF = (_r == 0); }
 :SBCB_A_DP is DD=0 & L0=0xC2 ; L1=0xB2 { local ea0:2 = DP; local _bin:1 = CF; local _r:1 = AL - *[DATA]:1 ea0 - _bin; CF = (AL < *[DATA]:1 ea0) | ((AL == *[DATA]:1 ea0) & (CF != 0)); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
 :SBCB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xB2 { local ea0:2 = (USP + sext(S1:2)); local _bin:1 = CF; local _r:1 = AL - *[DATA]:1 ea0 - _bin; CF = (AL < *[DATA]:1 ea0) | ((AL == *[DATA]:1 ea0) & (CF != 0)); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
 :SBCB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xB2 { local ea0:2 = (W1 + X1); local _bin:1 = CF; local _r:1 = AL - *[DATA]:1 ea0 - _bin; CF = (AL < *[DATA]:1 ea0) | ((AL == *[DATA]:1 ea0) & (CF != 0)); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
@@ -2184,6 +2648,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBCB_PSWL_A is L0=0xA3 ; L1=0xB1 { local _bin:1 = CF; local _r:1 = PSWL - AL - _bin; CF = (PSWL < AL) | ((PSWL == AL) & (CF != 0)); HC = (PSWL & 0xf) < (AL & 0xf) + CF; PSWL = _r; ZF = (_r == 0); }
 :SBCB_off_A L1 is L0=0xC4 ; L1 ; L2=0xB1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - AL - _bin; CF = (*[DATA]:1 ea0 < AL) | ((*[DATA]:1 ea0 == AL) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xB1 { local ea0:2 = zext(L1:2); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - AL - _bin; CF = (*[DATA]:1 ea0 < AL) | ((*[DATA]:1 ea0 == AL) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:SBCB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xB1 { local _bin:1 = CF; local _r:1 = PSWL - AL - _bin; CF = (PSWL < AL) | ((PSWL == AL) & (CF != 0)); HC = (PSWL & 0xf) < (AL & 0xf) + CF; PSWL = _r; ZF = (_r == 0); }
+:SBCB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xB1 { local _bin:1 = CF; local _r:1 = PSWH - AL - _bin; CF = (PSWH < AL) | ((PSWH == AL) & (CF != 0)); HC = (PSWH & 0xf) < (AL & 0xf) + CF; PSWH = _r; ZF = (_r == 0); }
+:SBCB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xB1 { local _bin:1 = CF; local _r:1 = AL - AL - _bin; CF = (AL < AL) | ((AL == AL) & (CF != 0)); HC = (AL & 0xf) < (AL & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xB1 { local _bin:1 = CF; local _r:1 = AH - AL - _bin; CF = (AH < AL) | ((AH == AL) & (CF != 0)); HC = (AH & 0xf) < (AL & 0xf) + CF; AH = _r; ZF = (_r == 0); }
 :SBCB_DP_A is L0=0xC2 ; L1=0xB1 { local ea0:2 = DP; local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - AL - _bin; CF = (*[DATA]:1 ea0 < AL) | ((*[DATA]:1 ea0 == AL) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xB1 { local ea0:2 = (USP + sext(S1:2)); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - AL - _bin; CF = (*[DATA]:1 ea0 < AL) | ((*[DATA]:1 ea0 == AL) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xB1 { local ea0:2 = (W1 + X1); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - AL - _bin; CF = (*[DATA]:1 ea0 < AL) | ((*[DATA]:1 ea0 == AL) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -2216,6 +2684,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBCB_PSWL_imm L2 is L0=0xA3 ; L1=0xB0 ; L2 { local _bin:1 = CF; local _r:1 = PSWL - L2 - _bin; CF = (PSWL < L2) | ((PSWL == L2) & (CF != 0)); HC = (PSWL & 0xf) < (L2 & 0xf) + CF; PSWL = _r; ZF = (_r == 0); }
 :SBCB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xB0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - L3 - _bin; CF = (*[DATA]:1 ea0 < L3) | ((*[DATA]:1 ea0 == L3) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xB0 ; L3 { local ea0:2 = zext(L1:2); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - L3 - _bin; CF = (*[DATA]:1 ea0 < L3) | ((*[DATA]:1 ea0 == L3) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:SBCB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xB0 ; L3 { local _bin:1 = CF; local _r:1 = PSWL - L3 - _bin; CF = (PSWL < L3) | ((PSWL == L3) & (CF != 0)); HC = (PSWL & 0xf) < (L3 & 0xf) + CF; PSWL = _r; ZF = (_r == 0); }
+:SBCB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xB0 ; L3 { local _bin:1 = CF; local _r:1 = PSWH - L3 - _bin; CF = (PSWH < L3) | ((PSWH == L3) & (CF != 0)); HC = (PSWH & 0xf) < (L3 & 0xf) + CF; PSWH = _r; ZF = (_r == 0); }
+:SBCB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xB0 ; L3 { local _bin:1 = CF; local _r:1 = AL - L3 - _bin; CF = (AL < L3) | ((AL == L3) & (CF != 0)); HC = (AL & 0xf) < (L3 & 0xf) + CF; AL = _r; ZF = (_r == 0); }
+:SBCB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xB0 ; L3 { local _bin:1 = CF; local _r:1 = AH - L3 - _bin; CF = (AH < L3) | ((AH == L3) & (CF != 0)); HC = (AH & 0xf) < (L3 & 0xf) + CF; AH = _r; ZF = (_r == 0); }
 :SBCB_DP_imm L2 is L0=0xC2 ; L1=0xB0 ; L2 { local ea0:2 = DP; local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - L2 - _bin; CF = (*[DATA]:1 ea0 < L2) | ((*[DATA]:1 ea0 == L2) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (L2 & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xB0 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - L3 - _bin; CF = (*[DATA]:1 ea0 < L3) | ((*[DATA]:1 ea0 == L3) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SBCB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xB0 ; L3 { local ea0:2 = (W1 + X1); local _bin:1 = CF; local _r:1 = *[DATA]:1 ea0 - L3 - _bin; CF = (*[DATA]:1 ea0 < L3) | ((*[DATA]:1 ea0 == L3) & (CF != 0)); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf) + CF; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -2232,6 +2704,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SBR_PSWL is L0=0xA3 ; L1=0x11 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; PSWL = PSWL | _m; }
 :SBR_off L1 is L0=0xC4 ; L1 ; L2=0x11 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | _m; }
 :SBR_zp L1 is L0=0xC5 ; L1 ; L2=0x11 { local ea0:2 = zext(L1:2); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | _m; }
+:SBR_PSW is L0=0xC5 ; L1=0x04 ; L2=0x11 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; PSWL = PSWL | _m; }
+:SBR_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x11 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWH & _m) == 0; PSWH = PSWH | _m; }
+:SBR_ACC is L0=0xC5 ; L1=0x06 ; L2=0x11 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AL & _m) == 0; AL = AL | _m; }
+:SBR_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x11 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AH & _m) == 0; AH = AH | _m; }
 :SBR_DP is L0=0xC2 ; L1=0x11 { local ea0:2 = DP; local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | _m; }
 :SBR_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x11 { local ea0:2 = (USP + sext(S1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | _m; }
 :SBR_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x11 { local ea0:2 = (W1 + X1); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; *[DATA]:1 ea0 = *[DATA]:1 ea0 | _m; }
@@ -2252,6 +2728,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SLL_LRB is L0=0xA4 ; L1=0xD7 { CF = ((LRB >> 15) & 1) != 0; local _r:2 = LRB << 1; LRB = _r; }
 :SLL_off L1 is L0=0xB4 ; L1 ; L2=0xD7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = *[DATA]:2 ea0 << 1; *[DATA]:2 ea0 = _r; }
 :SLL_zp L1 is L0=0xB5 ; L1 ; L2=0xD7 { local ea0:2 = zext(L1:2); CF = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = *[DATA]:2 ea0 << 1; *[DATA]:2 ea0 = _r; }
+:SLL_SSP is L0=0xB5 ; L1=0x00 ; L2=0xD7 { CF = ((SSP >> 15) & 1) != 0; local _r:2 = SSP << 1; SSP = _r; }
+:SLL_LRB is L0=0xB5 ; L1=0x02 ; L2=0xD7 { CF = ((LRB >> 15) & 1) != 0; local _r:2 = LRB << 1; LRB = _r; }
+:SLL_PSW is L0=0xB5 ; L1=0x04 ; L2=0xD7 { CF = ((PSW >> 15) & 1) != 0; local _r:2 = PSW << 1; PSW = _r; }
+:SLL_ACC is L0=0xB5 ; L1=0x06 ; L2=0xD7 { CF = ((A >> 15) & 1) != 0; local _r:2 = A << 1; A = _r; }
 :SLL_DP is L0=0xB2 ; L1=0xD7 { local ea0:2 = DP; CF = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = *[DATA]:2 ea0 << 1; *[DATA]:2 ea0 = _r; }
 :SLL_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xD7 { local ea0:2 = (USP + sext(S1:2)); CF = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = *[DATA]:2 ea0 << 1; *[DATA]:2 ea0 = _r; }
 :SLL_n_X1 W1 is L0=0xB0 ; W1 ; L2=0xD7 { local ea0:2 = (W1 + X1); CF = ((*[DATA]:2 ea0 >> 15) & 1) != 0; local _r:2 = *[DATA]:2 ea0 << 1; *[DATA]:2 ea0 = _r; }
@@ -2269,6 +2749,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SLLB_PSWL is L0=0xA3 ; L1=0xD7 { CF = ((PSWL >> 7) & 1) != 0; local _r:1 = PSWL << 1; PSWL = _r; }
 :SLLB_off L1 is L0=0xC4 ; L1 ; L2=0xD7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = *[DATA]:1 ea0 << 1; *[DATA]:1 ea0 = _r; }
 :SLLB_zp L1 is L0=0xC5 ; L1 ; L2=0xD7 { local ea0:2 = zext(L1:2); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = *[DATA]:1 ea0 << 1; *[DATA]:1 ea0 = _r; }
+:SLLB_PSW is L0=0xC5 ; L1=0x04 ; L2=0xD7 { CF = ((PSWL >> 7) & 1) != 0; local _r:1 = PSWL << 1; PSWL = _r; }
+:SLLB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0xD7 { CF = ((PSWH >> 7) & 1) != 0; local _r:1 = PSWH << 1; PSWH = _r; }
+:SLLB_ACC is L0=0xC5 ; L1=0x06 ; L2=0xD7 { CF = ((AL >> 7) & 1) != 0; local _r:1 = AL << 1; AL = _r; }
+:SLLB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0xD7 { CF = ((AH >> 7) & 1) != 0; local _r:1 = AH << 1; AH = _r; }
 :SLLB_DP is L0=0xC2 ; L1=0xD7 { local ea0:2 = DP; CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = *[DATA]:1 ea0 << 1; *[DATA]:1 ea0 = _r; }
 :SLLB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0xD7 { local ea0:2 = (USP + sext(S1:2)); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = *[DATA]:1 ea0 << 1; *[DATA]:1 ea0 = _r; }
 :SLLB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0xD7 { local ea0:2 = (W1 + X1); CF = ((*[DATA]:1 ea0 >> 7) & 1) != 0; local _r:1 = *[DATA]:1 ea0 << 1; *[DATA]:1 ea0 = _r; }
@@ -2286,6 +2770,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SRA_LRB is L0=0xA4 ; L1=0xF7 { CF = (LRB & 1) != 0; local _r:2 = LRB s>> 1; LRB = _r; }
 :SRA_off L1 is L0=0xB4 ; L1 ; L2=0xF7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 s>> 1; *[DATA]:2 ea0 = _r; }
 :SRA_zp L1 is L0=0xB5 ; L1 ; L2=0xF7 { local ea0:2 = zext(L1:2); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 s>> 1; *[DATA]:2 ea0 = _r; }
+:SRA_SSP is L0=0xB5 ; L1=0x00 ; L2=0xF7 { CF = (SSP & 1) != 0; local _r:2 = SSP s>> 1; SSP = _r; }
+:SRA_LRB is L0=0xB5 ; L1=0x02 ; L2=0xF7 { CF = (LRB & 1) != 0; local _r:2 = LRB s>> 1; LRB = _r; }
+:SRA_PSW is L0=0xB5 ; L1=0x04 ; L2=0xF7 { CF = (PSW & 1) != 0; local _r:2 = PSW s>> 1; PSW = _r; }
+:SRA_ACC is L0=0xB5 ; L1=0x06 ; L2=0xF7 { CF = (A & 1) != 0; local _r:2 = A s>> 1; A = _r; }
 :SRA_DP is L0=0xB2 ; L1=0xF7 { local ea0:2 = DP; CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 s>> 1; *[DATA]:2 ea0 = _r; }
 :SRA_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xF7 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 s>> 1; *[DATA]:2 ea0 = _r; }
 :SRA_n_X1 W1 is L0=0xB0 ; W1 ; L2=0xF7 { local ea0:2 = (W1 + X1); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 s>> 1; *[DATA]:2 ea0 = _r; }
@@ -2303,6 +2791,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SRAB_PSWL is L0=0xA3 ; L1=0xF7 { CF = (PSWL & 1) != 0; local _r:1 = PSWL s>> 1; PSWL = _r; }
 :SRAB_off L1 is L0=0xC4 ; L1 ; L2=0xF7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 s>> 1; *[DATA]:1 ea0 = _r; }
 :SRAB_zp L1 is L0=0xC5 ; L1 ; L2=0xF7 { local ea0:2 = zext(L1:2); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 s>> 1; *[DATA]:1 ea0 = _r; }
+:SRAB_PSW is L0=0xC5 ; L1=0x04 ; L2=0xF7 { CF = (PSWL & 1) != 0; local _r:1 = PSWL s>> 1; PSWL = _r; }
+:SRAB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0xF7 { CF = (PSWH & 1) != 0; local _r:1 = PSWH s>> 1; PSWH = _r; }
+:SRAB_ACC is L0=0xC5 ; L1=0x06 ; L2=0xF7 { CF = (AL & 1) != 0; local _r:1 = AL s>> 1; AL = _r; }
+:SRAB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0xF7 { CF = (AH & 1) != 0; local _r:1 = AH s>> 1; AH = _r; }
 :SRAB_DP is L0=0xC2 ; L1=0xF7 { local ea0:2 = DP; CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 s>> 1; *[DATA]:1 ea0 = _r; }
 :SRAB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0xF7 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 s>> 1; *[DATA]:1 ea0 = _r; }
 :SRAB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0xF7 { local ea0:2 = (W1 + X1); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 s>> 1; *[DATA]:1 ea0 = _r; }
@@ -2320,6 +2812,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SRL_LRB is L0=0xA4 ; L1=0xE7 { CF = (LRB & 1) != 0; local _r:2 = LRB >> 1; LRB = _r; }
 :SRL_off L1 is L0=0xB4 ; L1 ; L2=0xE7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 >> 1; *[DATA]:2 ea0 = _r; }
 :SRL_zp L1 is L0=0xB5 ; L1 ; L2=0xE7 { local ea0:2 = zext(L1:2); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 >> 1; *[DATA]:2 ea0 = _r; }
+:SRL_SSP is L0=0xB5 ; L1=0x00 ; L2=0xE7 { CF = (SSP & 1) != 0; local _r:2 = SSP >> 1; SSP = _r; }
+:SRL_LRB is L0=0xB5 ; L1=0x02 ; L2=0xE7 { CF = (LRB & 1) != 0; local _r:2 = LRB >> 1; LRB = _r; }
+:SRL_PSW is L0=0xB5 ; L1=0x04 ; L2=0xE7 { CF = (PSW & 1) != 0; local _r:2 = PSW >> 1; PSW = _r; }
+:SRL_ACC is L0=0xB5 ; L1=0x06 ; L2=0xE7 { CF = (A & 1) != 0; local _r:2 = A >> 1; A = _r; }
 :SRL_DP is L0=0xB2 ; L1=0xE7 { local ea0:2 = DP; CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 >> 1; *[DATA]:2 ea0 = _r; }
 :SRL_usp_USP S1 is L0=0xB3 ; S1 ; L2=0xE7 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 >> 1; *[DATA]:2 ea0 = _r; }
 :SRL_n_X1 W1 is L0=0xB0 ; W1 ; L2=0xE7 { local ea0:2 = (W1 + X1); CF = (*[DATA]:2 ea0 & 1) != 0; local _r:2 = *[DATA]:2 ea0 >> 1; *[DATA]:2 ea0 = _r; }
@@ -2337,6 +2833,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SRLB_PSWL is L0=0xA3 ; L1=0xE7 { CF = (PSWL & 1) != 0; local _r:1 = PSWL >> 1; PSWL = _r; }
 :SRLB_off L1 is L0=0xC4 ; L1 ; L2=0xE7 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 >> 1; *[DATA]:1 ea0 = _r; }
 :SRLB_zp L1 is L0=0xC5 ; L1 ; L2=0xE7 { local ea0:2 = zext(L1:2); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 >> 1; *[DATA]:1 ea0 = _r; }
+:SRLB_PSW is L0=0xC5 ; L1=0x04 ; L2=0xE7 { CF = (PSWL & 1) != 0; local _r:1 = PSWL >> 1; PSWL = _r; }
+:SRLB_PSWH is L0=0xC5 ; L1=0x05 ; L2=0xE7 { CF = (PSWH & 1) != 0; local _r:1 = PSWH >> 1; PSWH = _r; }
+:SRLB_ACC is L0=0xC5 ; L1=0x06 ; L2=0xE7 { CF = (AL & 1) != 0; local _r:1 = AL >> 1; AL = _r; }
+:SRLB_ACCH is L0=0xC5 ; L1=0x07 ; L2=0xE7 { CF = (AH & 1) != 0; local _r:1 = AH >> 1; AH = _r; }
 :SRLB_DP is L0=0xC2 ; L1=0xE7 { local ea0:2 = DP; CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 >> 1; *[DATA]:1 ea0 = _r; }
 :SRLB_usp_USP S1 is L0=0xC3 ; S1 ; L2=0xE7 { local ea0:2 = (USP + sext(S1:2)); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 >> 1; *[DATA]:1 ea0 = _r; }
 :SRLB_n_X1 W1 is L0=0xC0 ; W1 ; L2=0xE7 { local ea0:2 = (W1 + X1); CF = (*[DATA]:1 ea0 & 1) != 0; local _r:1 = *[DATA]:1 ea0 >> 1; *[DATA]:1 ea0 = _r; }
@@ -2347,6 +2847,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :ST_A_er3 is DD=1 & L0=0x8B { er3 = A; }
 :ST_A_off L1 is DD=1 & L0=0xD4 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:2 ea0 = A; }
 :ST_A_zp L1 is DD=1 & L0=0xD5 ; L1 { local ea0:2 = zext(L1:2); *[DATA]:2 ea0 = A; }
+:ST_A_SSP is DD=1 & L0=0xD5 ; L1=0x00 { SSP = A; }
+:ST_A_LRB is DD=1 & L0=0xD5 ; L1=0x02 { LRB = A; }
+:ST_A_PSW is DD=1 & L0=0xD5 ; L1=0x04 { PSW = A; }
+:ST_A_ACC is DD=1 & L0=0xD5 ; L1=0x06 { A = A; }
 :ST_A_DP is DD=1 & L0=0xD2 { local ea0:2 = DP; *[DATA]:2 ea0 = A; }
 :ST_A_usp_USP S1 is DD=1 & L0=0xD3 ; S1 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:2 ea0 = A; }
 :ST_A_n_X1 W1 is DD=1 & L0=0xD0 ; W1 { local ea0:2 = (W1 + X1); *[DATA]:2 ea0 = A; }
@@ -2361,6 +2865,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :STB_A_r7 is DD=0 & L0=0x8F { r7 = AL; }
 :STB_A_off L1 is DD=0 & L0=0xD4 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); *[DATA]:1 ea0 = AL; }
 :STB_A_zp L1 is DD=0 & L0=0xD5 ; L1 { local ea0:2 = zext(L1:2); *[DATA]:1 ea0 = AL; }
+:STB_A_PSW is DD=0 & L0=0xD5 ; L1=0x04 { PSWL = AL; }
+:STB_A_PSWH is DD=0 & L0=0xD5 ; L1=0x05 { PSWH = AL; }
+:STB_A_ACC is DD=0 & L0=0xD5 ; L1=0x06 { AL = AL; }
+:STB_A_ACCH is DD=0 & L0=0xD5 ; L1=0x07 { AH = AL; }
 :STB_A_DP is DD=0 & L0=0xD2 { local ea0:2 = DP; *[DATA]:1 ea0 = AL; }
 :STB_A_usp_USP S1 is DD=0 & L0=0xD3 ; S1 { local ea0:2 = (USP + sext(S1:2)); *[DATA]:1 ea0 = AL; }
 :STB_A_n_X1 W1 is DD=0 & L0=0xD0 ; W1 { local ea0:2 = (W1 + X1); *[DATA]:1 ea0 = AL; }
@@ -2378,6 +2886,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUB_A_LRB is DD=1 & L0=0xA4 ; L1=0xA2 { local _r:2 = A - LRB; CF = (A < LRB); A = _r; ZF = (_r == 0); }
 :SUB_A_off L1 is DD=1 & L0=0xA7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = A - *[DATA]:2 ea0; CF = (A < *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :SUB_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xA2 { local ea0:2 = zext(L1:2); local _r:2 = A - *[DATA]:2 ea0; CF = (A < *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
+:SUB_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xA2 { local _r:2 = A - SSP; CF = (A < SSP); A = _r; ZF = (_r == 0); }
+:SUB_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xA2 { local _r:2 = A - LRB; CF = (A < LRB); A = _r; ZF = (_r == 0); }
+:SUB_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xA2 { local _r:2 = A - PSW; CF = (A < PSW); A = _r; ZF = (_r == 0); }
+:SUB_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xA2 { local _r:2 = A - A; CF = (A < A); A = _r; ZF = (_r == 0); }
 :SUB_A_DP is DD=1 & L0=0xB2 ; L1=0xA2 { local ea0:2 = DP; local _r:2 = A - *[DATA]:2 ea0; CF = (A < *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :SUB_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xA2 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = A - *[DATA]:2 ea0; CF = (A < *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
 :SUB_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xA2 { local ea0:2 = (W1 + X1); local _r:2 = A - *[DATA]:2 ea0; CF = (A < *[DATA]:2 ea0); A = _r; ZF = (_r == 0); }
@@ -2394,6 +2906,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUB_LRB_A is L0=0xA4 ; L1=0xA1 { local _r:2 = LRB - A; CF = (LRB < A); LRB = _r; ZF = (_r == 0); }
 :SUB_off_A L1 is L0=0xB4 ; L1 ; L2=0xA1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 - A; CF = (*[DATA]:2 ea0 < A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_zp_A L1 is L0=0xB5 ; L1 ; L2=0xA1 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 - A; CF = (*[DATA]:2 ea0 < A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:SUB_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xA1 { local _r:2 = SSP - A; CF = (SSP < A); SSP = _r; ZF = (_r == 0); }
+:SUB_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xA1 { local _r:2 = LRB - A; CF = (LRB < A); LRB = _r; ZF = (_r == 0); }
+:SUB_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xA1 { local _r:2 = PSW - A; CF = (PSW < A); PSW = _r; ZF = (_r == 0); }
+:SUB_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xA1 { local _r:2 = A - A; CF = (A < A); A = _r; ZF = (_r == 0); }
 :SUB_DP_A is L0=0xB2 ; L1=0xA1 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 - A; CF = (*[DATA]:2 ea0 < A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xA1 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 - A; CF = (*[DATA]:2 ea0 < A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xA1 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 - A; CF = (*[DATA]:2 ea0 < A); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2426,6 +2942,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUB_LRB_imm W2 is L0=0xA4 ; L1=0xA0 ; W2 { local _r:2 = LRB - W2; CF = (LRB < W2); LRB = _r; ZF = (_r == 0); }
 :SUB_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xA0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 - W3; CF = (*[DATA]:2 ea0 < W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xA0 ; W3 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 - W3; CF = (*[DATA]:2 ea0 < W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:SUB_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xA0 ; W3 { local _r:2 = SSP - W3; CF = (SSP < W3); SSP = _r; ZF = (_r == 0); }
+:SUB_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xA0 ; W3 { local _r:2 = LRB - W3; CF = (LRB < W3); LRB = _r; ZF = (_r == 0); }
+:SUB_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xA0 ; W3 { local _r:2 = PSW - W3; CF = (PSW < W3); PSW = _r; ZF = (_r == 0); }
+:SUB_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xA0 ; W3 { local _r:2 = A - W3; CF = (A < W3); A = _r; ZF = (_r == 0); }
 :SUB_DP_imm W2 is L0=0xB2 ; L1=0xA0 ; W2 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 - W2; CF = (*[DATA]:2 ea0 < W2); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xA0 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 - W3; CF = (*[DATA]:2 ea0 < W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :SUB_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xA0 ; W3 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 - W3; CF = (*[DATA]:2 ea0 < W3); *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2443,6 +2963,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUBB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xA2 { local _r:1 = AL - PSWL; CF = (AL < PSWL); HC = (AL & 0xf) < (PSWL & 0xf); AL = _r; ZF = (_r == 0); }
 :SUBB_A_off L1 is DD=0 & L0=0xA7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = AL - *[DATA]:1 ea0; CF = (AL < *[DATA]:1 ea0); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf); AL = _r; ZF = (_r == 0); }
 :SUBB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xA2 { local ea0:2 = zext(L1:2); local _r:1 = AL - *[DATA]:1 ea0; CF = (AL < *[DATA]:1 ea0); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xA2 { local _r:1 = AL - PSWL; CF = (AL < PSWL); HC = (AL & 0xf) < (PSWL & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xA2 { local _r:1 = AL - PSWH; CF = (AL < PSWH); HC = (AL & 0xf) < (PSWH & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xA2 { local _r:1 = AL - AL; CF = (AL < AL); HC = (AL & 0xf) < (AL & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xA2 { local _r:1 = AL - AH; CF = (AL < AH); HC = (AL & 0xf) < (AH & 0xf); AL = _r; ZF = (_r == 0); }
 :SUBB_A_DP is DD=0 & L0=0xC2 ; L1=0xA2 { local ea0:2 = DP; local _r:1 = AL - *[DATA]:1 ea0; CF = (AL < *[DATA]:1 ea0); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf); AL = _r; ZF = (_r == 0); }
 :SUBB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xA2 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = AL - *[DATA]:1 ea0; CF = (AL < *[DATA]:1 ea0); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf); AL = _r; ZF = (_r == 0); }
 :SUBB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xA2 { local ea0:2 = (W1 + X1); local _r:1 = AL - *[DATA]:1 ea0; CF = (AL < *[DATA]:1 ea0); HC = (AL & 0xf) < (*[DATA]:1 ea0 & 0xf); AL = _r; ZF = (_r == 0); }
@@ -2459,6 +2983,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUBB_PSWL_A is L0=0xA3 ; L1=0xA1 { local _r:1 = PSWL - AL; CF = (PSWL < AL); HC = (PSWL & 0xf) < (AL & 0xf); PSWL = _r; ZF = (_r == 0); }
 :SUBB_off_A L1 is L0=0xC4 ; L1 ; L2=0xA1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 - AL; CF = (*[DATA]:1 ea0 < AL); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xA1 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 - AL; CF = (*[DATA]:1 ea0 < AL); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:SUBB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xA1 { local _r:1 = PSWL - AL; CF = (PSWL < AL); HC = (PSWL & 0xf) < (AL & 0xf); PSWL = _r; ZF = (_r == 0); }
+:SUBB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xA1 { local _r:1 = PSWH - AL; CF = (PSWH < AL); HC = (PSWH & 0xf) < (AL & 0xf); PSWH = _r; ZF = (_r == 0); }
+:SUBB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xA1 { local _r:1 = AL - AL; CF = (AL < AL); HC = (AL & 0xf) < (AL & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xA1 { local _r:1 = AH - AL; CF = (AH < AL); HC = (AH & 0xf) < (AL & 0xf); AH = _r; ZF = (_r == 0); }
 :SUBB_DP_A is L0=0xC2 ; L1=0xA1 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 - AL; CF = (*[DATA]:1 ea0 < AL); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xA1 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 - AL; CF = (*[DATA]:1 ea0 < AL); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xA1 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 - AL; CF = (*[DATA]:1 ea0 < AL); HC = (*[DATA]:1 ea0 & 0xf) < (AL & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -2491,6 +3019,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :SUBB_PSWL_imm L2 is L0=0xA3 ; L1=0xA0 ; L2 { local _r:1 = PSWL - L2; CF = (PSWL < L2); HC = (PSWL & 0xf) < (L2 & 0xf); PSWL = _r; ZF = (_r == 0); }
 :SUBB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xA0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 - L3; CF = (*[DATA]:1 ea0 < L3); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xA0 ; L3 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 - L3; CF = (*[DATA]:1 ea0 < L3); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:SUBB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xA0 ; L3 { local _r:1 = PSWL - L3; CF = (PSWL < L3); HC = (PSWL & 0xf) < (L3 & 0xf); PSWL = _r; ZF = (_r == 0); }
+:SUBB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xA0 ; L3 { local _r:1 = PSWH - L3; CF = (PSWH < L3); HC = (PSWH & 0xf) < (L3 & 0xf); PSWH = _r; ZF = (_r == 0); }
+:SUBB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xA0 ; L3 { local _r:1 = AL - L3; CF = (AL < L3); HC = (AL & 0xf) < (L3 & 0xf); AL = _r; ZF = (_r == 0); }
+:SUBB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xA0 ; L3 { local _r:1 = AH - L3; CF = (AH < L3); HC = (AH & 0xf) < (L3 & 0xf); AH = _r; ZF = (_r == 0); }
 :SUBB_DP_imm L2 is L0=0xC2 ; L1=0xA0 ; L2 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 - L2; CF = (*[DATA]:1 ea0 < L2); HC = (*[DATA]:1 ea0 & 0xf) < (L2 & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xA0 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 - L3; CF = (*[DATA]:1 ea0 < L3); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :SUBB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xA0 ; L3 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 - L3; CF = (*[DATA]:1 ea0 < L3); HC = (*[DATA]:1 ea0 & 0xf) < (L3 & 0xf); *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -2509,6 +3041,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :TBR_PSWL is L0=0xA3 ; L1=0x13 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; }
 :TBR_off L1 is L0=0xC4 ; L1 ; L2=0x13 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; }
 :TBR_zp L1 is L0=0xC5 ; L1 ; L2=0x13 { local ea0:2 = zext(L1:2); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; }
+:TBR_PSW is L0=0xC5 ; L1=0x04 ; L2=0x13 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWL & _m) == 0; }
+:TBR_PSWH is L0=0xC5 ; L1=0x05 ; L2=0x13 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (PSWH & _m) == 0; }
+:TBR_ACC is L0=0xC5 ; L1=0x06 ; L2=0x13 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AL & _m) == 0; }
+:TBR_ACCH is L0=0xC5 ; L1=0x07 ; L2=0x13 { local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (AH & _m) == 0; }
 :TBR_DP is L0=0xC2 ; L1=0x13 { local ea0:2 = DP; local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; }
 :TBR_usp_USP S1 is L0=0xC3 ; S1 ; L2=0x13 { local ea0:2 = (USP + sext(S1:2)); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; }
 :TBR_n_X1 W1 is L0=0xC0 ; W1 ; L2=0x13 { local ea0:2 = (W1 + X1); local _sh:1 = AL & 7; local _m:1 = 1 << _sh; ZF = (*[DATA]:1 ea0 & _m) == 0; }
@@ -2565,6 +3101,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XCHG_A_LRB is DD=1 & L0=0xA4 ; L1=0x10 { local _t:2 = A; A = LRB; LRB = _t; }
 :XCHG_A_off L1 is DD=1 & L0=0xB4 ; L1 ; L2=0x10 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _t:2 = A; A = *[DATA]:2 ea0; *[DATA]:2 ea0 = _t; }
 :XCHG_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0x10 { local ea0:2 = zext(L1:2); local _t:2 = A; A = *[DATA]:2 ea0; *[DATA]:2 ea0 = _t; }
+:XCHG_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0x10 { local _t:2 = A; A = SSP; SSP = _t; }
+:XCHG_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0x10 { local _t:2 = A; A = LRB; LRB = _t; }
+:XCHG_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0x10 { local _t:2 = A; A = PSW; PSW = _t; }
+:XCHG_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0x10 { local _t:2 = A; A = A; A = _t; }
 :XCHG_A_DP is DD=1 & L0=0xB2 ; L1=0x10 { local ea0:2 = DP; local _t:2 = A; A = *[DATA]:2 ea0; *[DATA]:2 ea0 = _t; }
 :XCHG_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0x10 { local ea0:2 = (USP + sext(S1:2)); local _t:2 = A; A = *[DATA]:2 ea0; *[DATA]:2 ea0 = _t; }
 :XCHG_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0x10 { local ea0:2 = (W1 + X1); local _t:2 = A; A = *[DATA]:2 ea0; *[DATA]:2 ea0 = _t; }
@@ -2581,6 +3121,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XCHGB_A_PSWL is DD=0 & L0=0xA3 ; L1=0x10 { local _t:1 = AL; AL = PSWL; PSWL = _t; }
 :XCHGB_A_off L1 is DD=0 & L0=0xC4 ; L1 ; L2=0x10 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _t:1 = AL; AL = *[DATA]:1 ea0; *[DATA]:1 ea0 = _t; }
 :XCHGB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0x10 { local ea0:2 = zext(L1:2); local _t:1 = AL; AL = *[DATA]:1 ea0; *[DATA]:1 ea0 = _t; }
+:XCHGB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0x10 { local _t:1 = AL; AL = PSWL; PSWL = _t; }
+:XCHGB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0x10 { local _t:1 = AL; AL = PSWH; PSWH = _t; }
+:XCHGB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0x10 { local _t:1 = AL; AL = AL; AL = _t; }
+:XCHGB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0x10 { local _t:1 = AL; AL = AH; AH = _t; }
 :XCHGB_A_DP is DD=0 & L0=0xC2 ; L1=0x10 { local ea0:2 = DP; local _t:1 = AL; AL = *[DATA]:1 ea0; *[DATA]:1 ea0 = _t; }
 :XCHGB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0x10 { local ea0:2 = (USP + sext(S1:2)); local _t:1 = AL; AL = *[DATA]:1 ea0; *[DATA]:1 ea0 = _t; }
 :XCHGB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0x10 { local ea0:2 = (W1 + X1); local _t:1 = AL; AL = *[DATA]:1 ea0; *[DATA]:1 ea0 = _t; }
@@ -2599,6 +3143,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XOR_A_LRB is DD=1 & L0=0xA4 ; L1=0xF2 { local _r:2 = A ^ LRB; A = _r; ZF = (_r == 0); }
 :XOR_A_off L1 is DD=1 & L0=0xF7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = A ^ *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :XOR_A_zp L1 is DD=1 & L0=0xB5 ; L1 ; L2=0xF2 { local ea0:2 = zext(L1:2); local _r:2 = A ^ *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
+:XOR_A_SSP is DD=1 & L0=0xB5 ; L1=0x00 ; L2=0xF2 { local _r:2 = A ^ SSP; A = _r; ZF = (_r == 0); }
+:XOR_A_LRB is DD=1 & L0=0xB5 ; L1=0x02 ; L2=0xF2 { local _r:2 = A ^ LRB; A = _r; ZF = (_r == 0); }
+:XOR_A_PSW is DD=1 & L0=0xB5 ; L1=0x04 ; L2=0xF2 { local _r:2 = A ^ PSW; A = _r; ZF = (_r == 0); }
+:XOR_A_ACC is DD=1 & L0=0xB5 ; L1=0x06 ; L2=0xF2 { local _r:2 = A ^ A; A = _r; ZF = (_r == 0); }
 :XOR_A_DP is DD=1 & L0=0xB2 ; L1=0xF2 { local ea0:2 = DP; local _r:2 = A ^ *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :XOR_A_usp_USP S1 is DD=1 & L0=0xB3 ; S1 ; L2=0xF2 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = A ^ *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
 :XOR_A_n_X1 W1 is DD=1 & L0=0xB0 ; W1 ; L2=0xF2 { local ea0:2 = (W1 + X1); local _r:2 = A ^ *[DATA]:2 ea0; A = _r; ZF = (_r == 0); }
@@ -2615,6 +3163,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XOR_LRB_A is L0=0xA4 ; L1=0xF1 { local _r:2 = LRB ^ A; LRB = _r; ZF = (_r == 0); }
 :XOR_off_A L1 is L0=0xB4 ; L1 ; L2=0xF1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 ^ A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_zp_A L1 is L0=0xB5 ; L1 ; L2=0xF1 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 ^ A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:XOR_SSP_A is L0=0xB5 ; L1=0x00 ; L2=0xF1 { local _r:2 = SSP ^ A; SSP = _r; ZF = (_r == 0); }
+:XOR_LRB_A is L0=0xB5 ; L1=0x02 ; L2=0xF1 { local _r:2 = LRB ^ A; LRB = _r; ZF = (_r == 0); }
+:XOR_PSW_A is L0=0xB5 ; L1=0x04 ; L2=0xF1 { local _r:2 = PSW ^ A; PSW = _r; }
+:XOR_ACC_A is L0=0xB5 ; L1=0x06 ; L2=0xF1 { local _r:2 = A ^ A; A = _r; ZF = (_r == 0); }
 :XOR_DP_A is L0=0xB2 ; L1=0xF1 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 ^ A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_usp_USP_A S1 is L0=0xB3 ; S1 ; L2=0xF1 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 ^ A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_n_X1_A W1 is L0=0xB0 ; W1 ; L2=0xF1 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 ^ A; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2647,6 +3199,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XOR_LRB_imm W2 is L0=0xA4 ; L1=0xF0 ; W2 { local _r:2 = LRB ^ W2; LRB = _r; ZF = (_r == 0); }
 :XOR_off_imm L1, W3 is L0=0xB4 ; L1 ; L2=0xF0 ; W3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:2 = *[DATA]:2 ea0 ^ W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_zp_imm L1, W3 is L0=0xB5 ; L1 ; L2=0xF0 ; W3 { local ea0:2 = zext(L1:2); local _r:2 = *[DATA]:2 ea0 ^ W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
+:XOR_SSP_imm W3 is L0=0xB5 ; L1=0x00 ; L2=0xF0 ; W3 { local _r:2 = SSP ^ W3; SSP = _r; ZF = (_r == 0); }
+:XOR_LRB_imm W3 is L0=0xB5 ; L1=0x02 ; L2=0xF0 ; W3 { local _r:2 = LRB ^ W3; LRB = _r; ZF = (_r == 0); }
+:XOR_PSW_imm W3 is L0=0xB5 ; L1=0x04 ; L2=0xF0 ; W3 { local _r:2 = PSW ^ W3; PSW = _r; }
+:XOR_ACC_imm W3 is L0=0xB5 ; L1=0x06 ; L2=0xF0 ; W3 { local _r:2 = A ^ W3; A = _r; ZF = (_r == 0); }
 :XOR_DP_imm W2 is L0=0xB2 ; L1=0xF0 ; W2 { local ea0:2 = DP; local _r:2 = *[DATA]:2 ea0 ^ W2; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_usp_USP_imm S1, W3 is L0=0xB3 ; S1 ; L2=0xF0 ; W3 { local ea0:2 = (USP + sext(S1:2)); local _r:2 = *[DATA]:2 ea0 ^ W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
 :XOR_n_X1_imm W1, W3 is L0=0xB0 ; W1 ; L2=0xF0 ; W3 { local ea0:2 = (W1 + X1); local _r:2 = *[DATA]:2 ea0 ^ W3; *[DATA]:2 ea0 = _r; ZF = (_r == 0); }
@@ -2664,6 +3220,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XORB_A_PSWL is DD=0 & L0=0xA3 ; L1=0xF2 { local _r:1 = AL ^ PSWL; AL = _r; ZF = (_r == 0); }
 :XORB_A_off L1 is DD=0 & L0=0xF7 ; L1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = AL ^ *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :XORB_A_zp L1 is DD=0 & L0=0xC5 ; L1 ; L2=0xF2 { local ea0:2 = zext(L1:2); local _r:1 = AL ^ *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
+:XORB_A_PSW is DD=0 & L0=0xC5 ; L1=0x04 ; L2=0xF2 { local _r:1 = AL ^ PSWL; AL = _r; ZF = (_r == 0); }
+:XORB_A_PSWH is DD=0 & L0=0xC5 ; L1=0x05 ; L2=0xF2 { local _r:1 = AL ^ PSWH; AL = _r; ZF = (_r == 0); }
+:XORB_A_ACC is DD=0 & L0=0xC5 ; L1=0x06 ; L2=0xF2 { local _r:1 = AL ^ AL; AL = _r; ZF = (_r == 0); }
+:XORB_A_ACCH is DD=0 & L0=0xC5 ; L1=0x07 ; L2=0xF2 { local _r:1 = AL ^ AH; AL = _r; ZF = (_r == 0); }
 :XORB_A_DP is DD=0 & L0=0xC2 ; L1=0xF2 { local ea0:2 = DP; local _r:1 = AL ^ *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :XORB_A_usp_USP S1 is DD=0 & L0=0xC3 ; S1 ; L2=0xF2 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = AL ^ *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
 :XORB_A_n_X1 W1 is DD=0 & L0=0xC0 ; W1 ; L2=0xF2 { local ea0:2 = (W1 + X1); local _r:1 = AL ^ *[DATA]:1 ea0; AL = _r; ZF = (_r == 0); }
@@ -2680,6 +3240,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XORB_PSWL_A is L0=0xA3 ; L1=0xF1 { local _r:1 = PSWL ^ AL; PSWL = _r; ZF = (_r == 0); }
 :XORB_off_A L1 is L0=0xC4 ; L1 ; L2=0xF1 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 ^ AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_zp_A L1 is L0=0xC5 ; L1 ; L2=0xF1 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 ^ AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:XORB_PSW_A is L0=0xC5 ; L1=0x04 ; L2=0xF1 { local _r:1 = PSWL ^ AL; PSWL = _r; ZF = (_r == 0); }
+:XORB_PSWH_A is L0=0xC5 ; L1=0x05 ; L2=0xF1 { local _r:1 = PSWH ^ AL; PSWH = _r; }
+:XORB_ACC_A is L0=0xC5 ; L1=0x06 ; L2=0xF1 { local _r:1 = AL ^ AL; AL = _r; ZF = (_r == 0); }
+:XORB_ACCH_A is L0=0xC5 ; L1=0x07 ; L2=0xF1 { local _r:1 = AH ^ AL; AH = _r; ZF = (_r == 0); }
 :XORB_DP_A is L0=0xC2 ; L1=0xF1 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 ^ AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_usp_USP_A S1 is L0=0xC3 ; S1 ; L2=0xF1 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 ^ AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_n_X1_A W1 is L0=0xC0 ; W1 ; L2=0xF1 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 ^ AL; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
@@ -2712,6 +3276,10 @@ addr16: reloc is waddr [ reloc = waddr + 0; ]             { export *:2 reloc; }
 :XORB_PSWL_imm L2 is L0=0xA3 ; L1=0xF0 ; L2 { local _r:1 = PSWL ^ L2; PSWL = _r; ZF = (_r == 0); }
 :XORB_off_imm L1, L3 is L0=0xC4 ; L1 ; L2=0xF0 ; L3 { local ea0:2 = (((LRB >> 5) << 8) | zext(L1:2)); local _r:1 = *[DATA]:1 ea0 ^ L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_zp_imm L1, L3 is L0=0xC5 ; L1 ; L2=0xF0 ; L3 { local ea0:2 = zext(L1:2); local _r:1 = *[DATA]:1 ea0 ^ L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
+:XORB_PSW_imm L3 is L0=0xC5 ; L1=0x04 ; L2=0xF0 ; L3 { local _r:1 = PSWL ^ L3; PSWL = _r; ZF = (_r == 0); }
+:XORB_PSWH_imm L3 is L0=0xC5 ; L1=0x05 ; L2=0xF0 ; L3 { local _r:1 = PSWH ^ L3; PSWH = _r; }
+:XORB_ACC_imm L3 is L0=0xC5 ; L1=0x06 ; L2=0xF0 ; L3 { local _r:1 = AL ^ L3; AL = _r; ZF = (_r == 0); }
+:XORB_ACCH_imm L3 is L0=0xC5 ; L1=0x07 ; L2=0xF0 ; L3 { local _r:1 = AH ^ L3; AH = _r; ZF = (_r == 0); }
 :XORB_DP_imm L2 is L0=0xC2 ; L1=0xF0 ; L2 { local ea0:2 = DP; local _r:1 = *[DATA]:1 ea0 ^ L2; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_usp_USP_imm S1, L3 is L0=0xC3 ; S1 ; L2=0xF0 ; L3 { local ea0:2 = (USP + sext(S1:2)); local _r:1 = *[DATA]:1 ea0 ^ L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }
 :XORB_n_X1_imm W1, L3 is L0=0xC0 ; W1 ; L2=0xF0 ; L3 { local ea0:2 = (W1 + X1); local _r:1 = *[DATA]:1 ea0 ^ L3; *[DATA]:1 ea0 = _r; ZF = (_r == 0); }

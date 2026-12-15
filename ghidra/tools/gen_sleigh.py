@@ -132,6 +132,31 @@ def fld_read(f, width):
         return "sext(%s:2)" % f if width == 2 else f
     return "zext(%s:2)" % f if width == 2 else f
 
+# SFR 00-07 are core registers: SSP, LRB, PSW, ACC. An operand that names one
+# of these data addresses directly (N8, the 66207 "sbafix" page 0) reaches the
+# register itself, not a DATA cell: P13 05F7 STB A,ACCH before MUL, 0BCC
+# LB A,ACCH after MULB, 07F8 LB A,PSW. The generator emits, next to each
+# constructor with an N8 operand, one constructor per address below with the
+# operand fixed to it (SLEIGH prefers the more specific pattern).
+# (address, width) -> register; unaligned words and the SSP/LRB bytes stay DATA.
+ZP_REG = {(0, 2): "SSP", (2, 2): "LRB", (4, 2): "PSW", (4, 1): "PSWL",
+          (5, 1): "PSWH", (6, 2): "A", (6, 1): "AL", (7, 1): "AH"}
+ZP_NAME = {0: "SSP", 2: "LRB", 4: "PSW", 5: "PSWH", 6: "ACC", 7: "ACCH"}
+
+class NoVariant(Exception):
+    """The fixed N8 address has no register view at this width."""
+
+# set while generating a fixed-address variant: {"addr": n, "field": None};
+# piece_expr records the token field that held the N8 operand
+FIXED = None
+
+def fixed_reg(f, width):
+    FIXED["field"] = f
+    reg = ZP_REG.get((FIXED["addr"], width))
+    if reg is None:
+        raise NoVariant()
+    return reg
+
 def piece_expr(piece, pull, width, eas):
     """Return dict(read, lhs, mem, bit) for one operand piece; append EA locals."""
     piece = piece.strip()
@@ -163,7 +188,11 @@ def piece_expr(piece, pull, width, eas):
     if ea is None and re.match(r"^S8\[USP\]$", piece):
         ea = "(USP + sext(%s:2))" % pull()
     if ea is None and re.match(r"^N'?8$", piece):
-        ea = "zext(%s:2)" % pull()
+        f = pull()
+        if FIXED is not None:
+            reg = fixed_reg(f, width)
+            return dict(read=reg, lhs=reg, mem=False, bit=bit)
+        ea = "zext(%s:2)" % f
     # --- ROM-table-reference address forms (LC/LCB/CMPC/CMPCB) ---
     if ea is None and re.match(r"^N'?16$", piece):        # direct 16-bit address
         ea = "%s" % pull()
@@ -171,11 +200,15 @@ def piece_expr(piece, pull, width, eas):
         m = re.match(r"^N'?16\[(off N'?8|N'?8)\]$", piece)
         if m:
             inner = m.group(1)                            # N8 byte precedes the imm16
-            iea = (("(((LRB >> 5) << 8) | zext(%s:2))" % pull())
-                   if inner.startswith("off") else ("zext(%s:2)" % pull()))
-            n = len(eas)
-            eas.append("local ea%d:2 = %s;" % (n, iea))
-            ea = "(%s + *[DATA]:2 ea%d)" % (pull(), n)
+            if FIXED is not None and not inner.startswith("off"):
+                reg = fixed_reg(pull(), 2)                # index word is a register
+                ea = "(%s + %s)" % (pull(), reg)
+            else:
+                iea = (("(((LRB >> 5) << 8) | zext(%s:2))" % pull())
+                       if inner.startswith("off") else ("zext(%s:2)" % pull()))
+                n = len(eas)
+                eas.append("local ea%d:2 = %s;" % (n, iea))
+                ea = "(%s + *[DATA]:2 ea%d)" % (pull(), n)
     if ea is None:
         return None  # unhandled -> caller emits no semantics
     n = len(eas)
@@ -458,6 +491,48 @@ seen = {}
 dupes = 0
 skipped = collections.Counter()
 
+def compute_body(cond, mnem, rest, opsyms, instr):
+    """p-code for one constructor (empty string: decode only)."""
+    body = ""
+    kinds = [k for k, _ in opsyms]
+    if cond == 'J':                       # unconditional jump
+        body = "goto rel8;" if 'rel8' in kinds else "goto addr16;" if 'addr16' in kinds else "goto inst_next;"
+    elif cond == 'L':                     # call: push return on system stack, then call
+        if 'rel8' in kinds:
+            tgt = "rel8"
+        elif 'addr16' in kinds:
+            tgt = "addr16"
+        else:
+            tgt = None
+        push = "*[DATA]:2 SSP = inst_next; SSP = SSP - 2; "
+        if tgt:
+            body = push + "call %s;" % tgt
+        else:
+            body = indirect_ctl(rest, opsyms, True)
+    elif cond == 'C':                     # conditional / bit-test / loop branch
+        if mnem in COND:
+            body = "if (%s) goto rel8;" % COND[mnem]
+        elif mnem in ("JBS", "JBR"):
+            body = bit_branch_body(mnem, rest, opsyms)
+        elif mnem == "JRNZ":              # DPL <- DPL-1; if DPL != 0 goto
+            body = "DPL = DPL - 1; if (DPL != 0) goto rel8;"
+    elif cond == 'I':
+        if mnem in ("RT", "RTI"):         # pop return address from system stack
+            body = "SSP = SSP + 2; local ra:2 = *[DATA]:2 SSP; return [ra];"
+        elif mnem == "BRK":               # system reset: PC <- [0x0002] (Table 1-1)
+            body = "local rv:2 = *:2 0x0002:2; goto [rv];"
+        elif mnem == "J":
+            body = indirect_ctl(rest, opsyms, False)
+    elif cond == 'V':                     # VCAL n: push return, call via vector table
+        m = re.search(r"VCAL\s+(\d)", instr)
+        if m:
+            vaddr = 0x0028 + 2 * int(m.group(1))
+            body = ("*[DATA]:2 SSP = inst_next; SSP = SSP - 2; "
+                    "local p:2 = *:2 0x%04x:2; call [p];" % vaddr)
+    else:                                 # cond 'N' : data / arithmetic / logic / bit
+        body = data_semantics(mnem, rest, opsyms)
+    return body
+
 for instr, dd, cond, opc in records:
     pat = []
     opsyms = []
@@ -522,44 +597,7 @@ for instr, dd, cond, opc in records:
     elif dd == 'R':
         ctxset = "DD=0; globalset(inst_next,DD);"
 
-    body = ""
-    kinds = [k for k, _ in opsyms]
-    if cond == 'J':                       # unconditional jump
-        body = "goto rel8;" if 'rel8' in kinds else "goto addr16;" if 'addr16' in kinds else "goto inst_next;"
-    elif cond == 'L':                     # call: push return on system stack, then call
-        if 'rel8' in kinds:
-            tgt = "rel8"
-        elif 'addr16' in kinds:
-            tgt = "addr16"
-        else:
-            tgt = None
-        push = "*[DATA]:2 SSP = inst_next; SSP = SSP - 2; "
-        if tgt:
-            body = push + "call %s;" % tgt
-        else:
-            body = indirect_ctl(rest, opsyms, True)
-    elif cond == 'C':                     # conditional / bit-test / loop branch
-        if mnem in COND:
-            body = "if (%s) goto rel8;" % COND[mnem]
-        elif mnem in ("JBS", "JBR"):
-            body = bit_branch_body(mnem, rest, opsyms)
-        elif mnem == "JRNZ":              # DPL <- DPL-1; if DPL != 0 goto
-            body = "DPL = DPL - 1; if (DPL != 0) goto rel8;"
-    elif cond == 'I':
-        if mnem in ("RT", "RTI"):         # pop return address from system stack
-            body = "SSP = SSP + 2; local ra:2 = *[DATA]:2 SSP; return [ra];"
-        elif mnem == "BRK":               # system reset: PC <- [0x0002] (Table 1-1)
-            body = "local rv:2 = *:2 0x0002:2; goto [rv];"
-        elif mnem == "J":
-            body = indirect_ctl(rest, opsyms, False)
-    elif cond == 'V':                     # VCAL n: push return, call via vector table
-        m = re.search(r"VCAL\s+(\d)", instr)
-        if m:
-            vaddr = 0x0028 + 2 * int(m.group(1))
-            body = ("*[DATA]:2 SSP = inst_next; SSP = SSP - 2; "
-                    "local p:2 = *:2 0x%04x:2; call [p];" % vaddr)
-    else:                                 # cond 'N' : data / arithmetic / logic / bit
-        body = data_semantics(mnem, rest, opsyms)
+    body = compute_body(cond, mnem, rest, opsyms, instr)
 
     key = pattern
     if key in seen:
@@ -568,17 +606,31 @@ for instr, dd, cond, opc in records:
     seen[key] = display
     constructors.append((display, pattern, ctxset, body))
 
-    # On the M66911 the word at SFR 06 is the accumulator itself. Use the
-    # live register as a ROM index (P13 1D32, 1DCA), not unrelated DATA:0006.
-    if base_op(mnem) in ("LC", "CMPC") and "[N8]" in rest:
-        assert opsyms[0][1] == "L1" and " ; L1 ; " in pattern
-        acc_pattern = pattern.replace(" ; L1 ; ", " ; L1=0x06 ; ")
-        acc_display = blob.removesuffix("_zp") + "_ACC"
-        if len(opsyms) > 1:
-            acc_display += " " + opsyms[1][1]
-        acc_body = data_semantics(mnem, rest.replace("[N8]", "[A]"), opsyms[1:])
-        assert acc_body
-        constructors.append((acc_display, acc_pattern, ctxset, acc_body))
+    # fixed-address variants for SFR 00-07 (see ZP_REG)
+    if re.search(r"(^|[^\w#])N'?8\b", rest) and not re.search(r"off N'?8", rest):
+        for addr in sorted(ZP_NAME):
+            FIXED = {"addr": addr, "field": None}
+            try:
+                vbody = compute_body(cond, mnem, rest, opsyms, instr)
+            except NoVariant:
+                vbody = ""
+            field = FIXED["field"]
+            FIXED = None
+            if not vbody or field is None:
+                continue
+            toks = patstr.split(" ; ")
+            assert toks.count(field) == 1, (instr, field)
+            toks[toks.index(field)] = "%s=0x%02X" % (field, addr)
+            vpattern = (ctx_pat + " & " if ctx_pat else "") + " ; ".join(toks)
+            assert len(re.findall(r"(^|_)zp(_|$)", blob)) == 1, instr
+            vblob = re.sub(r"(^|_)zp(_|$)", r"\g<1>%s\g<2>" % ZP_NAME[addr], blob)
+            vops = [nm for nm in value_ops if nm != field]
+            vdisplay = vblob if not vops else (vblob + " " + ", ".join(vops))
+            if vpattern in seen:
+                dupes += 1
+                continue
+            seen[vpattern] = vdisplay
+            constructors.append((vdisplay, vpattern, ctxset, vbody))
 
 sys.stderr.write("constructors: %d  dupes: %d  skipped: %s\n" %
                  (len(constructors), dupes, dict(skipped)))

@@ -94,3 +94,18 @@ lrb_leaf:       rt
                 org 01A0h
                 divb                            ; A / r0 -> A, rest r1
                 div                             ; er0:A / er2 -> er0:A, rest er1
+
+; ACC and PSW through their data addresses (SFR 04-07): the CPU accesses the
+; registers themselves (P13 05F7 STB A,ACCH; MUL). Each step runs alone.
+                org 01B0h
+                inc     ACC                     ; A + 1
+                lb      a, ACCH                 ; AL <- AH, DD=0
+                stb     a, ACCH                 ; AH <- AL
+                mb      C, ACCH.7               ; C <- A.15
+                lb      a, PSW                  ; AL <- PSWL
+                l       a, ACC                  ; DD=1, A unchanged, Z
+                sll     ACC                     ; A << 1, C <- A.15
+                lcb     a, 01F0h[ACC]           ; ROM[01F0h + A]
+                rt
+                org 01F0h
+                db      11h, 22h, 33h, 44h

@@ -97,7 +97,7 @@ sub gen_code()
 		if(!defined $baseop{$i}) {
 			$table .= sprintf("\tNULL%s /* nothing for %02x */\n", $comma, $i);
 		} else {
-			$table .= sprintf("\tdasmfunc_%02x%s\n", $i, $comma, $i);
+			$table .= sprintf("\tdasmfunc_%02x%s\n", $i, $comma);
 			gen_func($baseop{$i}, $i);
 		}
 	}

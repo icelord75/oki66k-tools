@@ -3,12 +3,61 @@
  * The instruction set is the 66207 one (66207.op); only the peripheral map
  * differs. There is no public M66911 datasheet: this map is reconstructed
  * from P13 firmware (P13.sym, P13_maps.md). Rules:
- *   0x00-0x2F  core and ports - same as 66207
- *   0x30-0x43  timers 0-3     - kept from 66207 (TMR3 = 0xA000 - EGR duty
- *                               in P13, see P13.sym 3B22)
+ *   0x00-0x1E  core            - same as 66207
+ *   0x1F-0x43  ports, PWM      - 66207 names kept, but the function differs,
+ *                               see the table below
  *   m_*        confirmed M66911 registers; the high byte of a word gets "H"
  *   ADCRnH     high bytes read by P13 as A/D channels - kept from 66207
- *   sfr_XX     66207 SFR address whose M66911 function is unknown
+ *   sfr_XX     66207 SFR address with no confirmed M66911 name
+ *
+ * Real roles of the registers that keep a wrong 66207 name. The names are not
+ * changed: listings, patches and P13.sym use them. Proof level:
+ *   [ROM]  follows from P13 code (addresses of P13.bin)
+ *   [note] only from the notes of AwonSawsay, not measured by us
+ *
+ *   0F  no name  0xA4 at start (07A7), checked at 0EBC [ROM];
+ *                main clock divider for timers and PWM [note]
+ *   1F  sfr_1f   PWM function of port 21 pins: bit 4 = EGR (3580) [ROM],
+ *                bit 0 = idle valve [note]
+ *   20  P0       direction of port 21: 0x11 = outputs on bits 0 and 4 [ROM]
+ *   21  P0IO     port data: pins are read here (0D40, 0D9D) [ROM]
+ *   22  P1       function select of port 24, bits 4-7: 1 = pin driven by the
+ *                injector timer, 0 = by the port latch, which is 0 and opens
+ *                the injector (0388, 03C0, 0591) [ROM]
+ *   23  P1IO     direction of port 24, 0xFF = all outputs [ROM]
+ *   24  P2       port data: bits 0-2 A/D multiplexer, 4-7 injectors [ROM];
+ *                bit 3 ignition source select [note]
+ *   25  P2IO     output port data: bit 1 external watchdog pulse (49C3),
+ *                bit 2 O2 heater [ROM]
+ *   26  P2SF     function and direction of port 28, both 0x06; which one
+ *   27  no name  is which is not proven [ROM]
+ *   28  P3       port data: bit 2 = ignition pin, read back at 0A96 [ROM]
+ *   29  P3IO     edge latches, cleared by reading with RB: bit 3 injector
+ *                feedback, 4 ignition feedback, 5 pulses from another MCU,
+ *                6 CYL, 7 TDC; with 54.4 = 1 bit 7 means CKP [ROM]
+ *   2A  P3SF     control of the idle valve PWM [ROM: written with 2D/2E]
+ *   2B  no name  0 at start (0C57); PWM interrupt related [note]
+ *   2C  P4       control of the EGR PWM [ROM]; bits 5-7 tick interrupt
+ *                (vector 1C) enable and divider [note]
+ *   2D  P4IO     PWM prescalers: low nibble idle valve, high nibble EGR
+ *                [ROM: only this order gives the periods 0x800 and 0xA000]
+ *   2E  P4SF     idle valve PWM compare, word, 0x00A0-0x0800 (39E0) [ROM]
+ *   30  TM0      idle valve PWM counter, word, period 0x800 (0D9B) [ROM]
+ *   3E  TMR3     EGR PWM compare, word = 0xA000 - duty (3B22) [ROM]
+ *   40  TCON0    EGR PWM counter, word, period 0xA000 (0D3E); passing the
+ *                compare value sets IRQH.1 (0D71) [ROM]
+ *   42  TCON2    0xF0 at start (085A) [ROM]; interrupt enables of the
+ *                one-shot timers 44-52 [note]
+ *   43  TCON3    0 at start (0857) [ROM], function unknown
+ *   54  sfr_54   bit 4 = crank interrupt source: 0 CKP, 1 TDC (0E39, 022E)
+ *                [ROM]; bits 7-6 free-running counter divider [note]
+ *   78, 79       baud reload N: 0x20 packet mode, 0x04 simple mode [ROM];
+ *                baud = 312500 / (N + 1) fits the known rates [note]
+ *   7A, 7B       frame setup: 80/80 packet, 85/81 simple mode [ROM]
+ *   7C, 7D       transmit / receive buffer [ROM]
+ *   7E           status: bit 3 address/command mark in simple mode (0063)
+ *                [ROM]; 2 parity error, 4 / 5 transmit / receive interrupt
+ *                enable, 6 transmit done, 7 byte received [note]
  */
 {
 	i=0x00;
@@ -55,7 +104,7 @@
 	makesfr("m_ser_cfg0"); makesfr("m_ser_cfg1");		/* serial port setup 0x78-0x7B */
 	makesfr("m_ser_cfg2"); makesfr("m_ser_cfg3");
 	makesfr("m_ser_tx"); makesfr("m_ser_rx");		/* serial tx / rx buffers */
-	makesfr("m_ser_stat");					/* serial status, bit 3 = byte received */
+	makesfr("m_ser_stat");					/* serial status and interrupt enables, see above */
 /**/
    i=0x80;
    makesfr("pr0_X1");  makesfr("pr0_X1H");
